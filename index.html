@@ -1,0 +1,2746 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUSIKA ACADEMY – Online Music Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        cream: '#FDF8F2',
+                        beige: '#F5EDE0',
+                        lightbrown: '#A67B5B',
+                        darkbrown: '#3E2723',
+                        gold: '#C69749',
+                        golddark: '#9F742B',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .view-enter {
+            animation: fadeSlideUp 0.32s ease-out both;
+        }
+        .card-elevate {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .card-elevate:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 32px -12px rgba(62, 39, 35, 0.16);
+        }
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #musikaCertSheet, #musikaCertSheet * {
+                visibility: visible !important;
+            }
+            #musikaCertSheet {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 32px !important;
+                background: #FDF8F2 !important;
+                border: 4px double #C69749 !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-cream text-darkbrown font-sans antialiased min-h-screen flex flex-col selection:bg-gold selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="musikaToastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none" aria-live="polite"></div>
+
+    <!-- =====================================================================
+         TOP NAVIGATION BAR
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-lightbrown/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-3">
+                <!-- Brand Logo -->
+                <button type="button" onclick="musikaNav('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold to-golddark text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 18V5l12-2v13"></path>
+                            <circle cx="6" cy="18" r="3"></circle>
+                            <circle cx="18" cy="16" r="3"></circle>
+                        </svg>
+                    </span>
+                    <span class="block">
+                        <span class="font-serif text-lg sm:text-xl font-bold tracking-wide text-darkbrown block leading-tight">MUSIKA ACADEMY</span>
+                        <span class="text-[11px] text-lightbrown font-medium block leading-tight">Learn Music, Grow with Harmony.</span>
+                    </span>
+                </button>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden lg:flex items-center gap-6 text-sm font-medium" aria-label="Navigasi Utama">
+                    <button type="button" data-nav="home" onclick="musikaNav('home')" class="musika-nav-item py-1 text-darkbrown hover:text-golddark transition">Home</button>
+                    <button type="button" data-nav="classes" onclick="musikaNav('classes')" class="musika-nav-item py-1 text-darkbrown hover:text-golddark transition">Our Classes</button>
+                    <button type="button" data-nav="teachers" onclick="musikaNav('teachers')" class="musika-nav-item py-1 text-darkbrown hover:text-golddark transition">Our Teachers</button>
+                    <button type="button" data-nav="program" onclick="musikaNav('program')" class="musika-nav-item py-1 text-darkbrown hover:text-golddark transition">Learning Program</button>
+                    <button type="button" data-nav="contact" onclick="musikaNav('contact')" class="musika-nav-item py-1 text-darkbrown hover:text-golddark transition">Contact Us</button>
+                </nav>
+
+                <!-- Edit Mode & Backup Controls -->
+                <div class="hidden sm:flex items-center gap-2">
+                    <button type="button" id="musikaEditBtn" onclick="musikaToggleEdit()" class="px-3.5 py-2 rounded-xl border border-gold bg-beige hover:bg-lightbrown/15 text-darkbrown text-xs font-semibold flex items-center gap-2 transition">
+                        <svg class="w-4 h-4 text-golddark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span id="musikaEditText">Admin: OFF</span>
+                    </button>
+                    <button type="button" onclick="musikaOpenBackupModal()" class="px-3 py-2 rounded-xl border border-lightbrown/40 bg-cream hover:bg-beige text-darkbrown text-xs font-semibold transition">
+                        Simpan Permanen & Backup
+                    </button>
+                </div>
+
+                <!-- Mobile Controls -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button type="button" id="musikaEditBtnMobile" onclick="musikaToggleEdit()" class="px-3 py-2 rounded-xl border border-gold bg-beige text-darkbrown text-xs font-semibold">
+                        <span id="musikaEditTextMobile">Admin: OFF</span>
+                    </button>
+                    <button type="button" onclick="musikaToggleMobileMenu()" class="p-2.5 rounded-xl bg-beige hover:bg-lightbrown/20 text-darkbrown border border-lightbrown/30" aria-label="Buka Menu">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="musikaMobileMenu" class="hidden lg:hidden bg-beige border-t border-lightbrown/30 px-4 py-3 space-y-1">
+            <button type="button" onclick="musikaNav('home'); musikaCloseMobileMenu();" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-darkbrown hover:bg-cream">Home</button>
+            <button type="button" onclick="musikaNav('classes'); musikaCloseMobileMenu();" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-darkbrown hover:bg-cream">Our Classes</button>
+            <button type="button" onclick="musikaNav('teachers'); musikaCloseMobileMenu();" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-darkbrown hover:bg-cream">Our Teachers</button>
+            <button type="button" onclick="musikaNav('program'); musikaCloseMobileMenu();" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-darkbrown hover:bg-cream">Learning Program</button>
+            <button type="button" onclick="musikaNav('contact'); musikaCloseMobileMenu();" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-darkbrown hover:bg-cream">Contact Us</button>
+            <div class="pt-2 border-t border-lightbrown/25">
+                <button type="button" onclick="musikaOpenBackupModal(); musikaCloseMobileMenu();" class="w-full py-2.5 px-3 rounded-xl bg-gold text-white text-xs font-semibold">
+                    Download index.html Permanen & Backup
+                </button>
+            </div>
+        </div>
+
+        <!-- Active Edit Banner -->
+        <div id="musikaEditBanner" class="hidden bg-gold text-white text-xs py-2 px-4 text-center font-medium">
+            <strong>Mode Admin Aktif:</strong> Edit foto guru, link video, dan teks. Setelah selesai, klik <strong>Simpan Permanen & Backup &rarr; Download index.html Permanen</strong> lalu upload ke tiiny.host agar tersimpan permanen untuk semua orang!
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN VIEW CONTAINER
+    ====================================================================== -->
+    <main id="musikaAppView" class="flex-1"></main>
+
+    <!-- =====================================================================
+         FOOTER
+    ====================================================================== -->
+    <footer class="bg-beige border-t border-lightbrown/30 text-darkbrown mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-gold text-white flex items-center justify-center font-serif font-bold">M</span>
+                        <span class="font-serif text-lg font-bold text-darkbrown">MUSIKA ACADEMY</span>
+                    </div>
+                    <p class="font-serif italic text-sm text-golddark mb-2">"Learn Music, Grow with Harmony."</p>
+                    <p class="text-xs text-lightbrown leading-relaxed">
+                        Tempat belajar musik yang menyenangkan, kreatif, dan interaktif untuk membantu anak-anak mengenal alat musik, mengembangkan kreativitas, serta meningkatkan kemampuan bermusik.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="font-serif text-base font-bold text-darkbrown mb-3">Navigasi Website</h3>
+                    <ul class="space-y-2 text-xs text-lightbrown">
+                        <li><button type="button" onclick="musikaNav('home')" class="hover:text-golddark transition">Home</button></li>
+                        <li><button type="button" onclick="musikaNav('classes')" class="hover:text-golddark transition">Our Classes</button></li>
+                        <li><button type="button" onclick="musikaNav('teachers')" class="hover:text-golddark transition">Our Teachers</button></li>
+                        <li><button type="button" onclick="musikaNav('program')" class="hover:text-golddark transition">Learning Program</button></li>
+                        <li><button type="button" onclick="musikaNav('contact')" class="hover:text-golddark transition">Contact Us</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-serif text-base font-bold text-darkbrown mb-3">Enam Kelas Instrumen</h3>
+                    <ul class="space-y-2 text-xs text-lightbrown">
+                        <li><button type="button" onclick="musikaNav('instrument', 'violin')" class="hover:text-golddark transition">1. VIOLIN – Miss Shelvy</button></li>
+                        <li><button type="button" onclick="musikaNav('instrument', 'cello')" class="hover:text-golddark transition">2. CELLO – Miss Lince</button></li>
+                        <li><button type="button" onclick="musikaNav('instrument', 'piano')" class="hover:text-golddark transition">3. PIANO – Raif</button></li>
+                        <li><button type="button" onclick="musikaNav('instrument', 'saxophone')" class="hover:text-golddark transition">4. SAXOPHONE – Geno</button></li>
+                        <li><button type="button" onclick="musikaNav('instrument', 'vocal')" class="hover:text-golddark transition">5. VOCAL – Miss Chelsa</button></li>
+                        <li><button type="button" onclick="musikaNav('instrument', 'guitar')" class="hover:text-golddark transition">6. GUITAR – Farhan</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-serif text-base font-bold text-darkbrown mb-3">Kontak</h3>
+                    <div id="musikaFooterContactBox" class="space-y-1.5 text-xs text-lightbrown"></div>
+                </div>
+            </div>
+
+            <div class="mt-10 pt-6 border-t border-lightbrown/25 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-lightbrown">
+                <p>&copy; <span id="musikaCopyrightYear">2026</span> MUSIKA ACADEMY. All rights reserved.</p>
+                <p>Online Music Learning Platform • Terkunci PIN Admin</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL: PIN LOGIN ADMIN
+    ====================================================================== -->
+    <div id="musikaPinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-darkbrown/65 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="musikaPinTitle">
+        <div class="bg-cream border border-lightbrown/40 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-beige border-b border-lightbrown/25 flex items-center justify-between">
+                <h2 id="musikaPinTitle" class="font-serif text-lg font-bold text-darkbrown">Login Khusus Admin</h2>
+                <button type="button" onclick="musikaClosePinModal()" class="w-8 h-8 rounded-xl bg-cream hover:bg-lightbrown/15 text-darkbrown font-bold">✕</button>
+            </div>
+            <form onsubmit="musikaVerifyPin(event)" class="p-6 space-y-4">
+                <p class="text-xs text-lightbrown leading-relaxed">
+                    Masukkan PIN Admin agar hanya Anda yang dapat membuka mode edit website. (PIN bawaan: <strong class="text-darkbrown">123456</strong>, bisa diganti setelah masuk).
+                </p>
+                <div>
+                    <label for="musikaPinInput" class="block text-xs font-bold text-darkbrown mb-1">PIN Admin</label>
+                    <input type="password" id="musikaPinInput" required placeholder="Masukkan PIN Admin" class="w-full px-4 py-2.5 rounded-xl bg-beige border border-lightbrown/40 text-sm text-darkbrown focus:outline-none focus:border-gold">
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="musikaClosePinModal()" class="px-4 py-2 rounded-xl bg-beige border border-lightbrown/40 text-xs font-semibold text-darkbrown">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-gold hover:bg-golddark text-white text-xs font-semibold">Masuk Admin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: SIMPAN PERMANEN & BACKUP JSON
+    ====================================================================== -->
+    <div id="musikaBackupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-darkbrown/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="musikaBackupTitle">
+        <div class="bg-cream border border-lightbrown/40 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-beige border-b border-lightbrown/25 flex items-center justify-between">
+                <h2 id="musikaBackupTitle" class="font-serif text-lg font-bold text-darkbrown">Simpan Permanen ke tiiny.host & Backup</h2>
+                <button type="button" onclick="musikaCloseBackupModal()" class="w-8 h-8 rounded-xl bg-cream hover:bg-lightbrown/15 text-darkbrown font-bold">✕</button>
+            </div>
+            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto text-xs sm:text-sm">
+                <div class="p-4 rounded-2xl bg-beige border border-gold/60 space-y-3">
+                    <h3 class="font-bold text-darkbrown">1. Simpan Permanen untuk Semua Orang (Anti-Reset)</h3>
+                    <p class="text-lightbrown leading-relaxed text-xs">
+                        Setelah Anda memasukkan foto guru dan link YouTube, klik tombol di bawah untuk mengunduh file <code class="text-darkbrown font-semibold">index.html</code> yang sudah berisi perubahan Anda, lalu upload ulang ke <strong>tiiny.host</strong> agar tampil permanen di semua HP/browser.
+                    </p>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button type="button" onclick="musikaDownloadPermanentHTML()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-golddark text-white text-xs font-semibold shadow transition">
+                            Download index.html Permanen
+                        </button>
+                        <button type="button" onclick="musikaChangeAdminPin()" class="px-4 py-2.5 rounded-xl bg-cream hover:bg-lightbrown/15 border border-lightbrown/40 text-darkbrown text-xs font-semibold transition">
+                            Ganti PIN Admin
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-beige/75 border border-lightbrown/30 space-y-3">
+                    <h3 class="font-bold text-darkbrown">2. Backup & Restore Data JSON</h3>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button type="button" onclick="musikaExportJSON()" class="px-4 py-2 rounded-xl bg-cream hover:bg-lightbrown/15 border border-lightbrown/40 text-darkbrown text-xs font-semibold transition">
+                            Export Backup JSON
+                        </button>
+                        <label class="px-4 py-2 rounded-xl bg-cream hover:bg-lightbrown/15 border border-lightbrown/40 text-darkbrown text-xs font-semibold cursor-pointer transition">
+                            Import Backup JSON
+                            <input type="file" accept="application/json,.json" class="hidden" onchange="musikaImportJSON(event)">
+                        </label>
+                        <button type="button" onclick="musikaResetAllData()" class="px-4 py-2 rounded-xl bg-cream hover:bg-red-50 border border-red-300 text-red-700 text-xs font-semibold transition">
+                            Reset Data ke Awal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: CERTIFICATE OF COMPLETION
+    ====================================================================== -->
+    <div id="musikaCertModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-darkbrown/65 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="musikaCertTitle">
+        <div class="bg-cream border border-lightbrown/40 rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-beige border-b border-lightbrown/25 flex items-center justify-between">
+                <h2 id="musikaCertTitle" class="font-serif text-lg font-bold text-darkbrown">Sertifikat Penyelesaian Lima Pertemuan</h2>
+                <button type="button" onclick="musikaCloseCertModal()" class="w-8 h-8 rounded-xl bg-cream hover:bg-lightbrown/15 text-darkbrown font-bold">✕</button>
+            </div>
+            <div class="p-6 space-y-5 max-h-[85vh] overflow-y-auto">
+                <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end bg-beige p-4 rounded-2xl border border-lightbrown/30">
+                    <div class="flex-1">
+                        <label for="musikaCertStudentInput" class="block text-xs font-semibold text-darkbrown mb-1">Nama Siswa Penerima Sertifikat</label>
+                        <input type="text" id="musikaCertStudentInput" oninput="musikaUpdateCertPreview()" placeholder="Ketik nama lengkap siswa..." class="w-full px-3.5 py-2 rounded-xl bg-cream border border-lightbrown/40 text-sm text-darkbrown focus:outline-none focus:border-gold">
+                    </div>
+                    <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-golddark text-white text-xs font-semibold shadow transition">
+                        Cetak / Simpan PDF
+                    </button>
+                </div>
+
+                <div id="musikaCertSheet" class="p-6 sm:p-10 rounded-2xl bg-cream border-4 border-double border-gold text-center">
+                    <p class="text-xs font-bold uppercase tracking-[0.25em] text-golddark">MUSIKA ACADEMY</p>
+                    <p class="font-serif italic text-xs text-lightbrown mt-0.5 mb-4">"Learn Music, Grow with Harmony."</p>
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-darkbrown">SERTIFIKAT PENYELESAIAN KELAS</h3>
+                    <p class="text-xs text-lightbrown mt-2">Diberikan dengan bangga kepada:</p>
+                    <p id="musikaCertNameDisplay" class="font-serif text-2xl sm:text-3xl font-bold text-golddark my-3 border-b border-lightbrown/40 inline-block px-6 pb-1">
+                        Nama Siswa Hebat
+                    </p>
+                    <p class="text-xs sm:text-sm text-darkbrown max-w-lg mx-auto leading-relaxed">
+                        Telah menyelesaikan lima pertemuan pembelajaran dasar pada kelas:
+                    </p>
+                    <p id="musikaCertInstrumentDisplay" class="font-serif text-lg sm:text-xl font-bold text-darkbrown mt-2">
+                        VIOLIN – Level Beginner
+                    </p>
+                    <div class="grid grid-cols-2 gap-6 max-w-md mx-auto mt-8 text-xs">
+                        <div>
+                            <p class="text-lightbrown">Tanggal</p>
+                            <p id="musikaCertDateDisplay" class="font-bold text-darkbrown mt-4 pt-1 border-t border-lightbrown/40"></p>
+                        </div>
+                        <div>
+                            <p class="text-lightbrown">Pengajar</p>
+                            <p id="musikaCertTeacherDisplay" class="font-bold text-darkbrown mt-4 pt-1 border-t border-lightbrown/40"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         APPLICATION LOGIC
+    ====================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'musika_academy_v5_data';
+            const PROGRESS_KEY = 'musika_academy_v3_progress';
+
+            // Slot penyematan data permanen saat file index.html diunduh ulang via "Download index.html Permanen"
+            const EMBEDDED_PERMANENT_DATA = null;
+
+            const HERO_PHOTO_URL = 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=85';
+
+            const INSTRUMENT_PHOTO_URLS = {
+                violin: 'https://images.unsplash.com/photo-1612225330812-01a9c6b355ec?auto=format&fit=crop&w=1000&q=85',
+                cello: 'https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=1000&q=85',
+                piano: 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?auto=format&fit=crop&w=1000&q=85',
+                saxophone: 'https://images.unsplash.com/photo-1573871669414-010dbf73ca84?auto=format&fit=crop&w=1000&q=85',
+                vocal: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1000&q=85',
+                guitar: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1000&q=85'
+            };
+
+            function escapeSvg(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function getOfflineFallbackUri(titleText, subtitleText) {
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" width="800" height="440">
+                    <defs>
+                        <linearGradient id="warmFallback" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FDF8F2"/>
+                            <stop offset="55%" stop-color="#F5EDE0"/>
+                            <stop offset="100%" stop-color="#E6D2B5"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="440" fill="url(#warmFallback)"/>
+                    <rect x="40" y="40" width="720" height="360" rx="26" fill="#FDF8F2" fill-opacity="0.7" stroke="#C69749" stroke-width="2"/>
+                    <text x="400" y="210" font-family="Georgia, serif" font-size="30" font-weight="bold" text-anchor="middle" fill="#3E2723">${escapeSvg(titleText)}</text>
+                    <text x="400" y="246" font-family="sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#A67B5B">${escapeSvg(subtitleText)}</text>
+                </svg>`;
+                return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+            }
+
+            function getHeroCoverUrl() {
+                return HERO_PHOTO_URL;
+            }
+
+            function getInstrumentCoverUrl(id) {
+                return INSTRUMENT_PHOTO_URLS[id] || INSTRUMENT_PHOTO_URLS.violin;
+            }
+
+            function musikaHandleImgFallback(imgEl, titleText, subtitleText) {
+                if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
+                imgEl.dataset.fallbackApplied = '1';
+                imgEl.src = getOfflineFallbackUri(titleText || 'MUSIKA ACADEMY', subtitleText || 'Learn Music, Grow with Harmony.');
+            }
+
+            function buildDefaultData() {
+                return {
+                    adminPin: '123456',
+                    heroCover: getHeroCoverUrl(),
+                    contact: {
+                        email: 'info@musikaacademy.id',
+                        whatsapp: '+62 812-3456-7890',
+                        instagram: '@musikaacademy.id',
+                        address: 'Program Pembelajaran Musik Online – Anak SD & Pemula',
+                        googleFormUrl: ''
+                    },
+                    instruments: [
+                        {
+                            id: 'violin',
+                            name: 'VIOLIN',
+                            teacherName: 'Miss Shelvy',
+                            teacherPhoto: '',
+                            teacherExpertise: 'Dasar Biola Pemula, Bow Hold & Intonasi Nada',
+                            teacherBio: 'Membimbing siswa pemula mengenal biola dari bagian alat, cara memegang bow, hingga memainkan lagu sederhana dengan penuh semangat.',
+                            coverImage: getInstrumentCoverUrl('violin'),
+                            shortDesc: 'Mempelajari bagian-bagian biola, teknik memegang biola dan bow, senar G-D-A-E, fingering dasar, hingga memainkan lagu sederhana.',
+                            objectives: [
+                                'Mengenal bagian-bagian biola dan bow dengan tepat.',
+                                'Memegang biola dan bow secara rileks serta menggesek senar G, D, A, E.',
+                                'Menguasai fingering dasar, tangga nada sederhana, dan lagu anak.'
+                            ],
+                            lessons: [
+                                {
+                                    number: 1,
+                                    title: 'Pengenalan Biola dan Bagian-bagiannya',
+                                    duration: '12 Menit',
+                                    description: 'Mengenal bagian utama biola (scroll, peg, fingerboard, bridge, f-hole, chinrest) serta fungsi bow bagi pemula.',
+                                    material: 'Pengenalan bentuk biola, bow, dan cara menjaga kebersihan alat.',
+                                    videoUrl: '',
+                                    task: 'Tunjuk dan sebutkan minimal 5 bagian biola bersama orang tua di rumah.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Bagian biola yang menyalurkan getaran senar ke badan biola adalah...',
+                                            options: ['Bridge', 'Chinrest', 'Scroll'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Bridge menopang senar dan meneruskan getaran bunyi.'
+                                        },
+                                        {
+                                            q: '2. Tongkat kayu berlapis rambut kuda untuk menggesek biola disebut...',
+                                            options: ['Bow', 'Endpin', 'Fret'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Bow digunakan untuk menggesek senar biola.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 2,
+                                    title: 'Teknik Memegang Biola dan Bow',
+                                    duration: '15 Menit',
+                                    description: 'Belajar postur tubuh yang nyaman, meletakkan biola di bahu, dan memegang bow dengan jari yang lentur.',
+                                    material: 'Postur berdiri rileks dan bentuk jari pada bow hold.',
+                                    videoUrl: '',
+                                    task: 'Latih posisi memegang bow selama 3 menit sambil menjaga jari tetap rileks.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Saat memegang bow biola, posisi jari tangan sebaiknya...',
+                                            options: ['Lentur dan rileks', 'Kaku dan ditekan kuat', 'Lurus tanpa menekuk'],
+                                            correctIndex: 0,
+                                            explanation: 'Bagus! Jari yang lentur membuat gesekan bow lebih halus.'
+                                        },
+                                        {
+                                            q: '2. Bagian biola tempat meletakkan dagu pemain disebut...',
+                                            options: ['Chinrest', 'Peg', 'F-hole'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Chinrest membantu menyangga biola dengan nyaman.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 3,
+                                    title: 'Mengenal Empat Senar Biola (G, D, A, E)',
+                                    duration: '14 Menit',
+                                    description: 'Mengenali perbedaan bunyi empat senar terbuka biola yaitu G, D, A, dan E.',
+                                    material: 'Urutan senar G - D - A - E dan latihan gesekan senar terbuka.',
+                                    videoUrl: '',
+                                    task: 'Gesek setiap senar G, D, A, dan E masing-masing 4 ketukan secara teratur.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Urutan empat senar biola dari nada terendah ke tertinggi adalah...',
+                                            options: ['G - D - A - E', 'E - A - D - G', 'C - G - D - A'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Empat senar biola berurutan G, D, A, dan E.'
+                                        },
+                                        {
+                                            q: '2. Senar biola yang menghasilkan bunyi paling tinggi adalah senar...',
+                                            options: ['Senar E', 'Senar G', 'Senar D'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Senar E adalah senar tertipis dan bernada paling tinggi.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 4,
+                                    title: 'Belajar Fingering Dasar dan Tangga Nada Sederhana',
+                                    duration: '16 Menit',
+                                    description: 'Belajar penempatan jari tangan kiri pada fingerboard untuk membentuk tangga nada sederhana.',
+                                    material: 'Penjarian jari 1, 2, 3 dan latihan tangga nada naik-turun.',
+                                    videoUrl: '',
+                                    task: 'Mainkan tangga nada sederhana naik dan turun dengan tempo pelan.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Fingering dilakukan dengan menekan senar pada bagian...',
+                                            options: ['Fingerboard', 'Ujung bow', 'Chinrest'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Menekan senar di fingerboard menghasilkan nada yang berbeda.'
+                                        },
+                                        {
+                                            q: '2. Tujuan melatih tangga nada sederhana adalah...',
+                                            options: ['Melatih ketepatan jari dan pendengaran nada', 'Mempercepat akhir latihan', 'Mengendurkan senar'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Tangga nada melatih ketepatan posisi jari.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 5,
+                                    title: 'Memainkan Lagu Sederhana Menggunakan Biola',
+                                    duration: '18 Menit',
+                                    description: 'Menggabungkan gesekan bow dan fingering dasar untuk memainkan lagu anak sederhana.',
+                                    material: 'Praktik lagu sederhana dengan ketukan yang stabil.',
+                                    videoUrl: '',
+                                    task: 'Mainkan lagu sederhana Pertemuan 5 dari awal hingga akhir untuk keluarga.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Hal penting saat memainkan lagu sederhana untuk pemula adalah...',
+                                            options: ['Tempo stabil dan berlatih bertahap', 'Bermain terburu-buru', 'Melewatkan pemanasan'],
+                                            correctIndex: 0,
+                                            explanation: 'Hebat! Tempo stabil membuat permainan terdengar rapi.'
+                                        },
+                                        {
+                                            q: '2. Sebelum memainkan lagu, langkah awal yang baik adalah...',
+                                            options: ['Pemanasan gesekan senar terbuka', 'Langsung bermain cepat', 'Memutar peg secara acak'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Pemanasan menyiapkan tangan sebelum bermain lagu.'
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'cello',
+                            name: 'CELLO',
+                            teacherName: 'Miss Lince',
+                            teacherPhoto: '',
+                            teacherExpertise: 'Postur Duduk Cello, Bowing Dasar & Melodi Pemula',
+                            teacherBio: 'Mendampingi anak-anak mengenal suara hangat cello dengan langkah mudah, aman, dan menyenangkan.',
+                            coverImage: getInstrumentCoverUrl('cello'),
+                            shortDesc: 'Mengenal bagian-bagian cello, posisi duduk yang benar, memegang bow dan menggesek senar terbuka, fingering, hingga melodi sederhana.',
+                            objectives: [
+                                'Mengenal bagian-bagian cello termasuk endpin dan cara mengatur tingginya.',
+                                'Duduk dengan postur seimbang dan menggesek bow pada senar terbuka.',
+                                'Menguasai fingering nada dasar dan memainkan melodi sederhana.'
+                            ],
+                            lessons: [
+                                {
+                                    number: 1,
+                                    title: 'Pengenalan Cello dan Bagian-bagiannya',
+                                    duration: '12 Menit',
+                                    description: 'Mengenal bentuk besar cello, endpin, senar, fingerboard, bridge, f-hole, dan bow.',
+                                    material: 'Identifikasi bagian cello dan cara menyetel tinggi endpin.',
+                                    videoUrl: '',
+                                    task: 'Periksa dan atur tinggi endpin cello bersama orang tua agar sesuai postur.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Penyangga logam di bagian bawah cello yang bertumpu ke lantai disebut...',
+                                            options: ['Endpin', 'Chinrest', 'Mouthpiece'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Endpin menyangga cello agar stabil saat dimainkan.'
+                                        },
+                                        {
+                                            q: '2. Cello dimainkan dalam posisi...',
+                                            options: ['Duduk di kursi', 'Berdiri sambil berjalan', 'Berbaring'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Cello dimainkan sambil duduk dengan endpin menyentuh lantai.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 2,
+                                    title: 'Posisi Duduk dan Cara Memegang Cello',
+                                    duration: '14 Menit',
+                                    description: 'Belajar duduk tegak rileks dengan kaki menapak lantai serta menyandarkan badan cello dengan nyaman.',
+                                    material: 'Keseimbangan posisi duduk dan kemiringan cello.',
+                                    videoUrl: '',
+                                    task: 'Latih posisi duduk siap bermain cello selama 4 menit tanpa membungkuk.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Saat duduk bermain cello, posisi kedua kaki sebaiknya...',
+                                            options: ['Menapak nyaman di lantai', 'Menggantung di udara', 'Disilangkan di atas kursi'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Kaki yang menapak menjaga keseimbangan tubuh.'
+                                        },
+                                        {
+                                            q: '2. Punggung pemain cello saat duduk sebaiknya...',
+                                            options: ['Tegak namun tetap rileks', 'Membungkuk ke depan', 'Bersandar jauh ke belakang'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Postur tegak rileks memudahkan tangan bergerak.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 3,
+                                    title: 'Teknik Memegang Bow dan Menggesek Senar Terbuka',
+                                    duration: '15 Menit',
+                                    description: 'Latihan memegang bow cello dan menggesek senar terbuka secara lurus dan merata.',
+                                    material: 'Arah gesekan bow sejajar bridge dan bunyi senar terbuka.',
+                                    videoUrl: '',
+                                    task: 'Gesek senar terbuka secara perlahan dengan panjang bow yang konsisten.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Senar terbuka dimainkan dengan cara...',
+                                            options: ['Menggesek senar tanpa menekan jari kiri', 'Menekan semua senar sekaligus', 'Mengetuk badan cello'],
+                                            correctIndex: 0,
+                                            explanation: 'Bagus! Senar terbuka berbunyi tanpa ditekan jari tangan kiri.'
+                                        },
+                                        {
+                                            q: '2. Arah gesekan bow cello yang baik adalah...',
+                                            options: ['Lurus dan sejajar dengan bridge', 'Miring naik-turun cepat', 'Di atas peg'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Gesekan sejajar bridge menghasilkan suara yang jernih.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 4,
+                                    title: 'Pengenalan Fingering dan Nada Dasar',
+                                    duration: '16 Menit',
+                                    description: 'Mengenal penempatan jari tangan kiri pada papan jari untuk membunyikan nada-nada dasar.',
+                                    material: 'Posisi jari dasar dan latihan perpindahan nada.',
+                                    videoUrl: '',
+                                    task: 'Latih perpindahan jari nada dasar masing-masing 4 ketukan.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Fingering pada cello berfungsi untuk...',
+                                            options: ['Menghasilkan berbagai tinggi nada', 'Melepas endpin', 'Menggulung bow'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Fingering mengubah panjang senar yang bergetar.'
+                                        },
+                                        {
+                                            q: '2. Tangan yang menekan senar di papan jari cello adalah...',
+                                            options: ['Tangan kiri', 'Tangan kanan (pemegang bow)', 'Kedua siku'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Tangan kiri menekan nada dan tangan kanan menggesek bow.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 5,
+                                    title: 'Memainkan Melodi Sederhana Menggunakan Cello',
+                                    duration: '18 Menit',
+                                    description: 'Merangkai nada dasar dan gesekan bow menjadi melodi lagu sederhana yang hangat.',
+                                    material: 'Praktik melodi sederhana dengan ketukan dan suara yang jelas.',
+                                    videoUrl: '',
+                                    task: 'Mainkan melodi sederhana Pertemuan 5 sebanyak 3 kali dengan percaya diri.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Sebelum memainkan melodi sederhana, sebaiknya kita melakukan...',
+                                            options: ['Pemanasan senar terbuka dan fingering dasar', 'Bermain tanpa melihat nada', 'Menekan terlalu keras'],
+                                            correctIndex: 0,
+                                            explanation: 'Hebat! Pemanasan membuat permainan melodi lebih lancar.'
+                                        },
+                                        {
+                                            q: '2. Agar melodi terdengar indah, kita harus memperhatikan...',
+                                            options: ['Ketepatan nada dan kestabilan tempo', 'Kecepatan maksimal', 'Suara yang terputus-putus'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Ketepatan nada dan tempo adalah kunci bermain musik.'
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'piano',
+                            name: 'PIANO',
+                            teacherName: 'Raif',
+                            teacherPhoto: '',
+                            teacherExpertise: 'Dasar Piano Anak, Notasi Balok & Tangga Nada C Mayor',
+                            teacherBio: 'Mengajar dasar piano secara runtut agar anak cepat mengenali tuts, membaca not balok, dan bermain kedua tangan.',
+                            coverImage: getInstrumentCoverUrl('piano'),
+                            shortDesc: 'Mengenal piano dan posisi duduk, tuts putih & hitam, notasi balok, tangga nada C Mayor, hingga memainkan lagu dengan kedua tangan.',
+                            objectives: [
+                                'Mengenal letak nada pada tuts putih dan hitam serta posisi duduk yang benar.',
+                                'Memahami notasi balok dasar dan posisi nada pada piano.',
+                                'Melatih tangga nada C Mayor dan memainkan lagu sederhana dengan kedua tangan.'
+                            ],
+                            lessons: [
+                                {
+                                    number: 1,
+                                    title: 'Pengenalan Piano dan Posisi Duduk',
+                                    duration: '12 Menit',
+                                    description: 'Mengenal piano, tinggi bangku yang ideal, dan bentuk jari melengkung alami di atas tuts.',
+                                    material: 'Postur duduk tegak rileks dan penomoran jari 1 sampai 5.',
+                                    videoUrl: '',
+                                    task: 'Latih menggerakkan jari 1-2-3-4-5 secara bergantian di atas tuts.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Pada penomoran jari piano, jari nomor 1 adalah...',
+                                            options: ['Ibu jari', 'Jari telunjuk', 'Jari kelingking'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Ibu jari bernomor 1 hingga kelingking bernomor 5.'
+                                        },
+                                        {
+                                            q: '2. Bentuk jari yang baik saat menyentuh tuts piano adalah...',
+                                            options: ['Melengkung alami dan rileks', 'Rata dan kaku', 'Menekan dengan kuku'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Jari melengkung alami membantu kontrol tuts lebih ringan.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 2,
+                                    title: 'Mengenal Tuts Putih, Tuts Hitam, dan Nama Nada',
+                                    duration: '14 Menit',
+                                    description: 'Mengenali pola kelompok 2 tuts hitam dan 3 tuts hitam untuk menemukan nama nada C-D-E-F-G-A-B.',
+                                    material: 'Pola tuts hitam dan letak tujuh nama nada dasar.',
+                                    videoUrl: '',
+                                    task: 'Temukan dan tekan seluruh nada C pada piano dari kiri ke kanan.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Nada C terletak tepat di sebelah kiri kelompok...',
+                                            options: ['2 tuts hitam', '3 tuts hitam', 'Tuts paling kanan'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Nada C selalu berada tepat di kiri kelompok 2 tuts hitam.'
+                                        },
+                                        {
+                                            q: '2. Urutan nama nada dasar pada tuts putih dimulai dari C adalah...',
+                                            options: ['C - D - E - F - G - A - B', 'A - C - E - G - B - D - F', 'C - E - G - B - D - F - A'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Urutan nada dasar adalah C, D, E, F, G, A, dan B.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 3,
+                                    title: 'Pengenalan Notasi Balok dan Posisi Nada pada Piano',
+                                    duration: '15 Menit',
+                                    description: 'Belajar membaca garis paranada dan menghubungkan simbol not balok dengan posisi tuts piano.',
+                                    material: 'Garis paranada, nilai ketukan dasar, dan posisi nada.',
+                                    videoUrl: '',
+                                    task: 'Cocokkan 4 not sederhana pada paranada dengan tuts piano yang tepat.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Tempat menulis notasi balok yang terdiri dari 5 garis disebut...',
+                                            options: ['Paranada (Staff)', 'Bridge', 'Fretboard'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Paranada memiliki 5 garis dan 4 spasi.'
+                                        },
+                                        {
+                                            q: '2. Semakin tinggi posisi not pada paranada, maka nada pada piano bergerak ke...',
+                                            options: ['Arah kanan (nada lebih tinggi)', 'Arah kiri (nada lebih rendah)', 'Tetap di satu tuts'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Nada lebih tinggi berada di sisi kanan piano.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 4,
+                                    title: 'Latihan Tangga Nada C Mayor dan Fingering',
+                                    duration: '16 Menit',
+                                    description: 'Mempelajari urutan tangga nada C Mayor dan teknik perpindahan ibu jari (thumb under).',
+                                    material: 'Tangga nada C Mayor (C-D-E-F-G-A-B-C) dan fingering dasar.',
+                                    videoUrl: '',
+                                    task: 'Latih tangga nada C Mayor naik dan turun dengan tempo stabil.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Tangga nada C Mayor diawali dan diakhiri dengan nada...',
+                                            options: ['C', 'G', 'F'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Tangga nada C Mayor dimulai dari nada C.'
+                                        },
+                                        {
+                                            q: '2. Pada tangan kanan tangga nada C Mayor naik, setelah jari 1-2-3 pada C-D-E, nada F ditekan dengan...',
+                                            options: ['Ibu jari (jari 1) lewat bawah', 'Jari kelingking (jari 5)', 'Jari manis (jari 4)'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Ibu jari berpindah ke bawah menuju nada F.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 5,
+                                    title: 'Memainkan Lagu Sederhana dengan Kedua Tangan',
+                                    duration: '18 Menit',
+                                    description: 'Melatih koordinasi tangan kanan dan tangan kiri untuk memainkan lagu anak sederhana.',
+                                    material: 'Latihan terpisah per tangan lalu digabungkan menjadi lagu utuh.',
+                                    videoUrl: '',
+                                    task: 'Mainkan lagu sederhana dengan kedua tangan secara perlahan dan rapi.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Langkah terbaik sebelum menggabungkan kedua tangan pada lagu adalah...',
+                                            options: ['Melatih tangan kanan dan kiri secara terpisah dulu', 'Langsung bermain sangat cepat', 'Menekan tuts secara acak'],
+                                            correctIndex: 0,
+                                            explanation: 'Hebat! Latihan per tangan membantu koordinasi kedua tangan.'
+                                        },
+                                        {
+                                            q: '2. Saat bermain dua tangan, hal yang harus dijaga bersama adalah...',
+                                            options: ['Ketukan dan tempo yang serempak', 'Volume sekeras mungkin', 'Postur membungkuk'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Ketukan yang serempak membuat lagu terdengar harmonis.'
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'saxophone',
+                            name: 'SAXOPHONE',
+                            teacherName: 'Geno',
+                            teacherPhoto: '',
+                            teacherExpertise: 'Bagian Saxophone, Embouchure Dasar & Nada Pemula',
+                            teacherBio: 'Memperkenalkan saxophone secara bertahap mulai dari merakit alat, teknik embouchure, hingga memainkan melodi dasar.',
+                            coverImage: getInstrumentCoverUrl('saxophone'),
+                            shortDesc: 'Mengenal bagian saxophone, mouthpiece dan teknik embouchure, latihan pernapasan & bunyi, fingering dasar, hingga melodi sederhana.',
+                            objectives: [
+                                'Mengenal bagian-bagian saxophone dan cara merakitnya dengan hati-hati.',
+                                'Membentuk embouchure dasar serta menghasilkan bunyi yang stabil.',
+                                'Menguasai fingering nada dasar dan memainkan melodi sederhana.'
+                            ],
+                            lessons: [
+                                {
+                                    number: 1,
+                                    title: 'Pengenalan Saxophone dan Bagian-bagiannya',
+                                    duration: '12 Menit',
+                                    description: 'Mengenal bagian utama saxophone, neck strap, mouthpiece, reed, ligature, dan cara merawatnya.',
+                                    material: 'Bagian-bagian saxophone dan langkah perakitan dasar.',
+                                    videoUrl: '',
+                                    task: 'Kenali dan sebutkan bagian utama saxophone bersama orang tua.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Tali penyangga yang dikalungkan di leher saat bermain saxophone disebut...',
+                                            options: ['Neck strap', 'Chinrest', 'Sustain pedal'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Neck strap menyangga berat saxophone agar nyaman dimainkan.'
+                                        },
+                                        {
+                                            q: '2. Bilah tipis yang bergetar pada mouthpiece saxophone disebut...',
+                                            options: ['Reed', 'Bridge', 'Fret'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Reed bergetar saat ditiup untuk menghasilkan bunyi.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 2,
+                                    title: 'Pengenalan Mouthpiece dan Teknik Embouchure',
+                                    duration: '14 Menit',
+                                    description: 'Belajar memasang reed pada mouthpiece serta membentuk posisi mulut dan bibir (embouchure) yang benar.',
+                                    material: 'Posisi bibir, gigi, dan penempatan mouthpiece.',
+                                    videoUrl: '',
+                                    task: 'Latih posisi embouchure di depan cermin secara perlahan.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Posisi bibir dan mulut saat meniup mouthpiece saxophone disebut...',
+                                            options: ['Embouchure', 'Strumming', 'Fretting'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Embouchure adalah teknik pembentukan mulut pada mouthpiece.'
+                                        },
+                                        {
+                                            q: '2. Penjepit yang menahan reed agar menempel erat pada mouthpiece disebut...',
+                                            options: ['Ligature', 'Endpin', 'Scroll'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Ligature menahan posisi reed di mouthpiece.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 3,
+                                    title: 'Latihan Pernapasan dan Menghasilkan Bunyi',
+                                    duration: '15 Menit',
+                                    description: 'Mengatur aliran udara untuk menghasilkan bunyi awal yang stabil pada saxophone.',
+                                    material: 'Kontrol udara dan latihan bunyi panjang yang stabil.',
+                                    videoUrl: '',
+                                    task: 'Latih meniup bunyi panjang selama 4 ketukan dengan aliran udara rata.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Untuk menghasilkan bunyi saxophone yang stabil, kita memerlukan...',
+                                            options: ['Aliran udara yang teratur dan terkontrol', 'Tiupan tersentak-sentak', 'Menutup bell dengan tangan'],
+                                            correctIndex: 0,
+                                            explanation: 'Bagus! Aliran udara teratur menjaga kestabilan nada.'
+                                        },
+                                        {
+                                            q: '2. Sebelum meniup saxophone, kita mengambil napas dengan...',
+                                            options: ['Tenang dan dalam', 'Tergesa-gesa sambil mengangkat bahu', 'Menahan udara di pipi'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Napas yang tenang membuat tiupan lebih terkontrol.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 4,
+                                    title: 'Pengenalan Fingering dan Nada Dasar',
+                                    duration: '16 Menit',
+                                    description: 'Belajar posisi jari pada tombol kunci untuk membunyikan nada-nada dasar saxophone.',
+                                    material: 'Fingering nada dasar dan perpindahan jari yang rapi.',
+                                    videoUrl: '',
+                                    task: 'Latih perpindahan fingering nada dasar secara perlahan.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Fingering pada saxophone berfungsi untuk...',
+                                            options: ['Mengatur tinggi rendah nada', 'Menyetel neck strap', 'Mengganti reed'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Menutup/membuka kunci mengubah tinggi nada.'
+                                        },
+                                        {
+                                            q: '2. Posisi jari pada tombol kunci saxophone sebaiknya...',
+                                            options: ['Menutup tombol dengan bantalan jari secara rileks', 'Menekan dengan ujung kuku', 'Menjauh dari tombol'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Bantalan jari menutup lubang kunci dengan rapat dan nyaman.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 5,
+                                    title: 'Memainkan Melodi Sederhana Menggunakan Saxophone',
+                                    duration: '18 Menit',
+                                    description: 'Memainkan melodi lagu sederhana menggunakan nada dasar yang telah dipelajari.',
+                                    material: 'Praktik melodi sederhana dengan ketukan dan bunyi yang bersih.',
+                                    videoUrl: '',
+                                    task: 'Mainkan melodi sederhana Pertemuan 5 dengan ketukan stabil.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Saat memainkan melodi sederhana, kita perlu menjaga...',
+                                            options: ['Ketukan, embouchure, dan aliran napas', 'Kecepatan tanpa jeda napas', 'Posisi jari yang terburu-buru'],
+                                            correctIndex: 0,
+                                            explanation: 'Hebat! Perpaduan ketukan, embouchure, dan napas menghasilkan melodi bersih.'
+                                        },
+                                        {
+                                            q: '2. Setelah selesai berlatih saxophone, hal baik yang dilakukan adalah...',
+                                            options: ['Membersihkan sisa embun dan menyimpan di case', 'Membiarkan reed terpasang basah', 'Meletakkan sembarangan'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Merawat alat menjaga saxophone tetap awet.'
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'vocal',
+                            name: 'VOCAL',
+                            teacherName: 'Miss Chelsa',
+                            teacherPhoto: '',
+                            teacherExpertise: 'Pernapasan Diafragma, Artikulasi, Intonasi & Ekspresi Vokal',
+                            teacherBio: 'Membantu anak bernyanyi dengan teknik sehat, pelafalan jelas, dan percaya diri melalui latihan bertahap.',
+                            coverImage: getInstrumentCoverUrl('vocal'),
+                            shortDesc: 'Mengenal organ tubuh dalam bernyanyi, teknik pernapasan diafragma, artikulasi & intonasi, pemanasan vokal, hingga menyanyi lagu.',
+                            objectives: [
+                                'Mengenal organ tubuh yang berperan dalam bernyanyi dan postur yang sehat.',
+                                'Menerapkan pernapasan diafragma, artikulasi jelas, intonasi tepat, dan pemanasan vokal.',
+                                'Menyanyikan lagu sederhana dengan teknik vokal dan ekspresi yang benar.'
+                            ],
+                            lessons: [
+                                {
+                                    number: 1,
+                                    title: 'Pengenalan Teknik Vokal dan Organ Tubuh yang Berperan dalam Bernyanyi',
+                                    duration: '12 Menit',
+                                    description: 'Mengenal paru-paru, diafragma, pita suara, dan rongga resonansi serta cara menjaga kesehatan suara.',
+                                    material: 'Organ tubuh saat bernyanyi dan postur berdiri rileks.',
+                                    videoUrl: '',
+                                    task: 'Praktikkan postur berdiri tegak rileks sambil menyebutkan organ tubuh bernyanyi.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Postur tubuh yang baik saat bernyanyi adalah...',
+                                            options: ['Tegak dan rileks', 'Membungkuk dan menegang', 'Menunduk ke lantai'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Tubuh tegak rileks memudahkan aliran udara saat bernyanyi.'
+                                        },
+                                        {
+                                            q: '2. Organ yang bergetar untuk menghasilkan bunyi suara manusia adalah...',
+                                            options: ['Pita suara', 'Endpin', 'Senar baja'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Pita suara menghasilkan bunyi ketika dialiri udara.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 2,
+                                    title: 'Teknik Pernapasan Diafragma',
+                                    duration: '14 Menit',
+                                    description: 'Belajar menghirup udara dan mengatur hembusan menggunakan diafragma agar napas lebih panjang dan stabil.',
+                                    material: 'Latihan napas diafragma dan kontrol hembusan udara.',
+                                    videoUrl: '',
+                                    task: 'Latih mengambil napas dalam dan menghembuskannya perlahan dengan bunyi "sss".',
+                                    quizzes: [
+                                        {
+                                            q: '1. Pernapasan yang paling dianjurkan dalam bernyanyi adalah...',
+                                            options: ['Pernapasan diafragma', 'Pernapasan bahu terangkat', 'Menahan napas terus'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Pernapasan diafragma menjaga kestabilan napas penyanyi.'
+                                        },
+                                        {
+                                            q: '2. Saat menarik napas diafragma dengan benar, bahu sebaiknya...',
+                                            options: ['Tetap rileks dan tidak terangkat tinggi', 'Diangkat setinggi telinga', 'Ditegangkan'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Bahu tetap rileks agar tenggorokan tidak tegang.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 3,
+                                    title: 'Latihan Artikulasi, Intonasi, dan Pelafalan',
+                                    duration: '15 Menit',
+                                    description: 'Melatih kejelasan huruf vokal A-I-U-E-O, konsonan, ketepatan nada (intonasi), dan pelafalan lirik.',
+                                    material: 'Latihan vokal A-I-U-E-O, pelafalan kata, dan ketepatan nada.',
+                                    videoUrl: '',
+                                    task: 'Ucapkan lirik lagu latihan dengan bentuk mulut vokal A-I-U-E-O yang jelas.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Kejelasan pengucapan kata dan huruf dalam bernyanyi disebut...',
+                                            options: ['Artikulasi', 'Embouchure', 'Strumming'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Artikulasi membuat lirik lagu terdengar jelas.'
+                                        },
+                                        {
+                                            q: '2. Ketepatan tinggi-rendah nada saat bernyanyi disebut...',
+                                            options: ['Intonasi', 'Postur', 'Tempo'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Intonasi adalah ketepatan membidik nada lagu.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 4,
+                                    title: 'Pemanasan Vokal dan Pengembangan Jangkauan Nada',
+                                    duration: '15 Menit',
+                                    description: 'Melakukan pemanasan vokal ringan (humming & lip trill) serta melatih jangkauan nada secara aman.',
+                                    material: 'Vocal warm-up lembut dan latihan nada bertahap.',
+                                    videoUrl: '',
+                                    task: 'Lakukan pemanasan vokal ringan selama 5 menit sebelum menyanyikan lagu.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Tujuan melakukan pemanasan vokal sebelum bernyanyi adalah...',
+                                            options: ['Menyiapkan pita suara agar nyaman dan aman', 'Berteriak sekerasnya', 'Menguras tenaga'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Pemanasan membuat suara lebih lentur dan siap bernyanyi.'
+                                        },
+                                        {
+                                            q: '2. Saat melatih nada tinggi, sebaiknya kita...',
+                                            options: ['Menggunakan dukungan napas dan tidak memaksa tenggorokan', 'Menegang pada leher', 'Menutup mulut rapat'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Dukungan napas membantu menjangkau nada dengan aman.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 5,
+                                    title: 'Praktik Menyanyikan Lagu dengan Teknik Vokal yang Benar',
+                                    duration: '18 Menit',
+                                    description: 'Menyanyikan lagu sederhana secara utuh dengan napas diafragma, artikulasi, intonasi, dan ekspresi.',
+                                    material: 'Penampilan lagu sederhana dengan teknik dan ekspresi yang sesuai.',
+                                    videoUrl: '',
+                                    task: 'Nyanyikan lagu pilihanmu secara utuh dengan ekspresi ceria dan percaya diri.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Saat menyanyikan lagu di akhir pertemuan, kita menggabungkan...',
+                                            options: ['Napas diafragma, artikulasi, intonasi, dan ekspresi', 'Hanya suara keras', 'Tanpa memperhatikan lirik'],
+                                            correctIndex: 0,
+                                            explanation: 'Hebat! Seluruh teknik vokal membuat nyanyian terdengar indah.'
+                                        },
+                                        {
+                                            q: '2. Ekspresi wajah saat menyanyikan lagu anak yang ceria sebaiknya...',
+                                            options: ['Ramah dan sesuai suasana lagu', 'Cemberut dan kaku', 'Menunduk terus'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Ekspresi membantu menyampaikan pesan lagu.'
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'guitar',
+                            name: 'GUITAR',
+                            teacherName: 'Farhan',
+                            teacherPhoto: '',
+                            teacherExpertise: 'Dasar Gitar Pemula, Stem Senar & Chord Dasar C-G-Am-F',
+                            teacherBio: 'Membimbing pemula mengenal gitar dari bagian alat, petikan senar, stem gitar, hingga chord dasar C, G, Am, dan F.',
+                            coverImage: getInstrumentCoverUrl('guitar'),
+                            shortDesc: 'Mengenal bagian-bagian gitar, posisi memegang & memetik senar, nada senar & stem gitar, chord C-G-Am-F, hingga lagu sederhana.',
+                            objectives: [
+                                'Mengenal bagian-bagian gitar dan urutan senar dengan tepat.',
+                                'Memegang gitar dengan nyaman, memetik senar, dan menyetem gitar.',
+                                'Menguasai chord dasar C, G, Am, dan F untuk mengiringi lagu sederhana.'
+                            ],
+                            lessons: [
+                                {
+                                    number: 1,
+                                    title: 'Pengenalan Gitar dan Bagian-bagiannya',
+                                    duration: '12 Menit',
+                                    description: 'Mengenal body, neck, fret, headstock, tuning pegs, sound hole, bridge, dan 6 senar gitar.',
+                                    material: 'Bagian utama gitar dan nomor urut senar 1 sampai 6.',
+                                    videoUrl: '',
+                                    task: 'Sebutkan bagian utama gitar dan hitung senar dari bawah (senar 1) ke atas (senar 6).',
+                                    quizzes: [
+                                        {
+                                            q: '1. Pembatas logam pada papan jari gitar yang membagi kotak nada disebut...',
+                                            options: ['Fret', 'Reed', 'Endpin'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Fret membatasi posisi nada di sepanjang neck gitar.'
+                                        },
+                                        {
+                                            q: '2. Pada gitar standar, jumlah senarnya adalah...',
+                                            options: ['6 senar', '4 senar', '8 senar'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Gitar standar memiliki 6 senar.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 2,
+                                    title: 'Posisi Memegang Gitar dan Teknik Memetik Senar',
+                                    duration: '14 Menit',
+                                    description: 'Belajar memangku gitar dengan posisi nyaman serta melatih petikan senar terbuka.',
+                                    material: 'Postur duduk memegang gitar dan teknik memetik senar.',
+                                    videoUrl: '',
+                                    task: 'Latih memetik senar 6 sampai senar 1 secara berurutan dengan tempo stabil.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Saat duduk memegang gitar, lekukan badan gitar diletakkan di atas...',
+                                            options: ['Paha dengan posisi nyaman', 'Bahu kiri', 'Lantai'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Badan gitar bertumpu nyaman di paha saat duduk.'
+                                        },
+                                        {
+                                            q: '2. Senar gitar yang paling tipis dan bernada paling tinggi adalah...',
+                                            options: ['Senar 1 (paling bawah)', 'Senar 6 (paling atas)', 'Senar 4'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Senar 1 adalah senar paling bawah dan bernada tinggi.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 3,
+                                    title: 'Mengenal Nada pada Senar Gitar dan Stem Gitar',
+                                    duration: '15 Menit',
+                                    description: 'Mengenali nama nada senar terbuka (E-A-D-G-B-E) serta cara menyetem gitar menggunakan tuner.',
+                                    material: 'Nama nada senar terbuka dan dasar menyetem (tuning) gitar.',
+                                    videoUrl: '',
+                                    task: 'Periksa dan latih menyetem keenam senar gitar bersama orang tua atau tuner.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Menyetem (tuning) gitar dilakukan dengan memutar bagian...',
+                                            options: ['Tuning pegs di headstock', 'Sound hole', 'Bridge'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Tuning pegs mengatur ketegangan senar untuk menyelaraskan nada.'
+                                        },
+                                        {
+                                            q: '2. Urutan nada standar senar gitar dari senar 6 (atas) ke senar 1 (bawah) adalah...',
+                                            options: ['E - A - D - G - B - E', 'G - D - A - E', 'C - D - E - F - G - A'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Nada standar 6 senar gitar adalah E, A, D, G, B, E.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 4,
+                                    title: 'Belajar Chord Dasar C, G, Am, dan F',
+                                    duration: '17 Menit',
+                                    description: 'Belajar posisi jari tangan kiri untuk membentuk chord C, G, Am, dan F serta melatih perpindahannya.',
+                                    material: 'Bentuk jari chord C, G, Am, dan F serta latihan transisi chord.',
+                                    videoUrl: '',
+                                    task: 'Latih perpindahan chord C -> G -> Am -> F secara perlahan.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Empat chord dasar yang dipelajari pada pertemuan ini adalah...',
+                                            options: ['C, G, Am, dan F', 'Bm, F#m, C#m, dan G#', 'Dm, Em, Gm, dan Bb'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Chord C, G, Am, dan F adalah chord dasar yang sangat sering digunakan.'
+                                        },
+                                        {
+                                            q: '2. Agar bunyi chord tidak berdengung, jari tangan kiri menekan senar...',
+                                            options: ['Tepat di dekat kawat fret dengan ujung jari tegak', 'Di atas kawat fret sambil menyentuh senar lain', 'Di lubang suara'],
+                                            correctIndex: 0,
+                                            explanation: 'Tepat! Menekan dekat fret dengan jari tegak membuat bunyi chord jernih.'
+                                        }
+                                    ]
+                                },
+                                {
+                                    number: 5,
+                                    title: 'Memainkan Lagu Sederhana Menggunakan Chord Dasar',
+                                    duration: '18 Menit',
+                                    description: 'Menggabungkan chord dasar C, G, Am, dan F dengan genjrengan/petikan untuk mengiringi lagu sederhana.',
+                                    material: 'Praktik perpindahan chord dalam lagu sederhana dengan ketukan stabil.',
+                                    videoUrl: '',
+                                    task: 'Mainkan iringan lagu sederhana menggunakan chord dasar dari awal sampai akhir.',
+                                    quizzes: [
+                                        {
+                                            q: '1. Saat berpindah antar chord dalam lagu, hal terpenting adalah...',
+                                            options: ['Menjaga ketukan tetap berjalan teratur', 'Berhenti lama setiap ganti chord', 'Memetik sekeras mungkin'],
+                                            correctIndex: 0,
+                                            explanation: 'Hebat! Ketukan yang teratur membuat iringan lagu terdengar enak.'
+                                        },
+                                        {
+                                            q: '2. Cara terbaik memperlancar perpindahan chord C, G, Am, dan F adalah...',
+                                            options: ['Berlatih pelan secara berulang', 'Langsung bermain tempo cepat', 'Hanya menghafal satu chord'],
+                                            correctIndex: 0,
+                                            explanation: 'Benar! Latihan pelan berulang membangun ingatan posisi jari.'
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                };
+            }
+
+            function safeReadStorage(key) {
+                try {
+                    return window.localStorage.getItem(key);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function safeWriteStorage(key, val) {
+                try {
+                    window.localStorage.setItem(key, val);
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function normalizeStateObj(parsed) {
+                const def = buildDefaultData();
+                if (!parsed || !Array.isArray(parsed.instruments) || parsed.instruments.length !== 6) {
+                    return def;
+                }
+                parsed.adminPin = (typeof parsed.adminPin === 'string' && parsed.adminPin.trim()) ? parsed.adminPin.trim() : def.adminPin;
+                parsed.heroCover = parsed.heroCover || def.heroCover;
+                parsed.contact = Object.assign({}, def.contact, parsed.contact || {});
+                parsed.instruments = parsed.instruments.map((inst, idx) => {
+                    const fb = def.instruments[idx];
+                    return Object.assign({}, fb, inst, {
+                        coverImage: inst.coverImage || fb.coverImage,
+                        teacherPhoto: typeof inst.teacherPhoto === 'string' ? inst.teacherPhoto : '',
+                        objectives: Array.isArray(inst.objectives) && inst.objectives.length ? inst.objectives : fb.objectives,
+                        lessons: Array.isArray(inst.lessons) && inst.lessons.length === 5
+                            ? inst.lessons.map((l, lIdx) => Object.assign({}, fb.lessons[lIdx], l, {
+                                quizzes: Array.isArray(l.quizzes) && l.quizzes.length ? l.quizzes : fb.lessons[lIdx].quizzes
+                            }))
+                            : fb.lessons
+                    });
+                });
+                return parsed;
+            }
+
+            function loadState() {
+                const def = buildDefaultData();
+                const raw = safeReadStorage(STORAGE_KEY);
+                if (raw) {
+                    try {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.instruments) && parsed.instruments.length === 6) {
+                            return normalizeStateObj(parsed);
+                        }
+                    } catch (e) {
+                        // Fall through
+                    }
+                }
+                if (EMBEDDED_PERMANENT_DATA && typeof EMBEDDED_PERMANENT_DATA === 'object') {
+                    return normalizeStateObj(JSON.parse(JSON.stringify(EMBEDDED_PERMANENT_DATA)));
+                }
+                return def;
+            }
+
+            function loadProgress() {
+                const raw = safeReadStorage(PROGRESS_KEY);
+                if (!raw) return {};
+                try {
+                    const parsed = JSON.parse(raw);
+                    return parsed && typeof parsed === 'object' ? parsed : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            let state = loadState();
+            let progress = loadProgress();
+            let currentView = 'home';
+            let currentInstrumentId = 'violin';
+            let isEditMode = false;
+            let openPlayers = {};
+            let lessonQuizAnswers = {};
+            let standaloneQuizAnswers = {};
+
+            const STANDALONE_QUIZ = [
+                {
+                    q: '1. Berapa jumlah senar pada instrumen Violin dan Cello?',
+                    options: ['3 senar', '4 senar', '6 senar'],
+                    correctIndex: 1,
+                    explanation: 'Benar! Violin dan Cello masing-masing memiliki 4 senar.'
+                },
+                {
+                    q: '2. Teknik pernapasan yang dianjurkan saat bernyanyi di kelas Vocal adalah...',
+                    options: ['Pernapasan diafragma', 'Pernapasan bahu', 'Menahan napas'],
+                    correctIndex: 0,
+                    explanation: 'Tepat! Pernapasan diafragma menjaga napas tetap stabil dan panjang.'
+                },
+                {
+                    q: '3. Pada Piano, nada C berada tepat di sebelah kiri kelompok...',
+                    options: ['2 tuts hitam', '3 tuts hitam', '4 tuts hitam'],
+                    correctIndex: 0,
+                    explanation: 'Benar! Nada C selalu berada di sebelah kiri kelompok 2 tuts hitam.'
+                },
+                {
+                    q: '4. Posisi mulut dan bibir saat meniup mouthpiece Saxophone disebut...',
+                    options: ['Embouchure', 'Endpin', 'Fret'],
+                    correctIndex: 0,
+                    explanation: 'Tepat! Embouchure adalah teknik posisi mulut dan bibir pada mouthpiece.'
+                },
+                {
+                    q: '5. Empat chord dasar yang dipelajari pada kelas Guitar dasar adalah...',
+                    options: ['C, G, Am, dan F', 'Bm, F#m, C#m, dan G#', 'Dm, Em, Gm, dan Bb'],
+                    correctIndex: 0,
+                    explanation: 'Benar! Chord C, G, Am, dan F merupakan chord dasar untuk pemula.'
+                }
+            ];
+
+            function saveState() {
+                const ok = safeWriteStorage(STORAGE_KEY, JSON.stringify(state));
+                if (!ok) {
+                    toast('Penyimpanan browser penuh. Klik Download index.html Permanen untuk menyimpan langsung ke file.', 'warn');
+                }
+            }
+
+            function saveProgress() {
+                safeWriteStorage(PROGRESS_KEY, JSON.stringify(progress));
+            }
+
+            function compressDeviceImage(file, callback) {
+                if (!file) return;
+                if (!file.type || !file.type.startsWith('image/')) {
+                    toast('Silakan pilih file foto dari perangkat (JPG, PNG, WEBP).', 'warn');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.onload = function () {
+                        try {
+                            const maxW = 520;
+                            let targetW = img.width;
+                            let targetH = img.height;
+                            if (targetW > maxW) {
+                                targetH = Math.round((targetH * maxW) / targetW);
+                                targetW = maxW;
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = targetW;
+                            canvas.height = targetH;
+                            const ctx = canvas.getContext('2d');
+                            if (!ctx) {
+                                callback(e.target.result);
+                                return;
+                            }
+                            ctx.fillStyle = '#FDF8F2';
+                            ctx.fillRect(0, 0, targetW, targetH);
+                            ctx.drawImage(img, 0, 0, targetW, targetH);
+                            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                            callback(compressedDataUrl);
+                        } catch (err) {
+                            callback(e.target.result);
+                        }
+                    };
+                    img.onerror = function () {
+                        toast('Gagal memproses file foto dari perangkat.', 'warn');
+                    };
+                    img.src = e.target.result;
+                };
+                reader.onerror = function () {
+                    toast('Gagal membaca file dari perangkat.', 'warn');
+                };
+                reader.readAsDataURL(file);
+            }
+
+            function esc(str) {
+                return String(str === undefined || str === null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function parseYouTubeUrl(url) {
+                if (!url || typeof url !== 'string') return '';
+                const clean = url.trim();
+                if (!clean) return '';
+                try {
+                    const u = new URL(clean);
+                    const host = u.hostname.replace(/^www\./, '').toLowerCase();
+                    let vid = '';
+                    if (host === 'youtu.be') {
+                        vid = u.pathname.replace('/', '').split('/')[0];
+                    } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
+                        if (u.pathname.startsWith('/embed/')) {
+                            vid = u.pathname.split('/embed/')[1].split('/')[0];
+                        } else if (u.pathname.startsWith('/shorts/')) {
+                            vid = u.pathname.split('/shorts/')[1].split('/')[0];
+                        } else if (u.pathname === '/watch') {
+                            vid = u.searchParams.get('v') || '';
+                        }
+                    }
+                    vid = vid.replace(/[^a-zA-Z0-9_-]/g, '');
+                    if (vid.length >= 6) {
+                        return 'https://www.youtube.com/embed/' + encodeURIComponent(vid) + '?rel=0';
+                    }
+                } catch (e) {
+                    return '';
+                }
+                return '';
+            }
+
+            function toast(msg, type) {
+                const box = document.getElementById('musikaToastContainer');
+                if (!box) return;
+                const el = document.createElement('div');
+                const border = type === 'warn' ? 'border-lightbrown' : 'border-gold';
+                const dotBg = type === 'warn' ? 'bg-lightbrown' : 'bg-gold';
+                el.className = `pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-2xl bg-cream border ${border} text-darkbrown text-xs sm:text-sm shadow-lg transition-all duration-300`;
+                el.innerHTML = `
+                    <span class="w-5 h-5 rounded-full ${dotBg} text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${type === 'warn' ? '!' : '✓'}</span>
+                    <span class="leading-snug flex-1">${esc(msg)}</span>
+                `;
+                box.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(8px)';
+                    setTimeout(() => {
+                        if (el.parentNode) el.parentNode.removeChild(el);
+                    }, 300);
+                }, 3400);
+            }
+
+            function getInst(id) {
+                return state.instruments.find(i => i.id === id) || state.instruments[0];
+            }
+
+            function countDone(instId) {
+                const map = progress[instId];
+                if (!map || typeof map !== 'object') return 0;
+                return Object.values(map).filter(Boolean).length;
+            }
+
+            function isDone(instId, num) {
+                return Boolean(progress[instId] && progress[instId][num]);
+            }
+
+            function musikaNav(view, instId) {
+                const valid = ['home', 'classes', 'instrument', 'teachers', 'program', 'contact'];
+                currentView = valid.includes(view) ? view : 'home';
+                if (instId) {
+                    const found = state.instruments.find(i => i.id === instId);
+                    if (found) currentInstrumentId = found.id;
+                }
+                renderApp();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function musikaToggleMobileMenu() {
+                const el = document.getElementById('musikaMobileMenu');
+                if (el) el.classList.toggle('hidden');
+            }
+
+            function musikaCloseMobileMenu() {
+                const el = document.getElementById('musikaMobileMenu');
+                if (el) el.classList.add('hidden');
+            }
+
+            function applyEditUiState() {
+                const btn = document.getElementById('musikaEditBtn');
+                const txt = document.getElementById('musikaEditText');
+                const mTxt = document.getElementById('musikaEditTextMobile');
+                const banner = document.getElementById('musikaEditBanner');
+
+                if (isEditMode) {
+                    if (txt) txt.textContent = 'Admin: ON';
+                    if (btn) {
+                        btn.classList.remove('bg-beige', 'text-darkbrown');
+                        btn.classList.add('bg-gold', 'text-white');
+                    }
+                    if (mTxt) mTxt.textContent = 'Admin: ON';
+                    if (banner) banner.classList.remove('hidden');
+                } else {
+                    if (txt) txt.textContent = 'Admin: OFF';
+                    if (btn) {
+                        btn.classList.add('bg-beige', 'text-darkbrown');
+                        btn.classList.remove('bg-gold', 'text-white');
+                    }
+                    if (mTxt) mTxt.textContent = 'Admin: OFF';
+                    if (banner) banner.classList.add('hidden');
+                }
+            }
+
+            function musikaToggleEdit() {
+                if (isEditMode) {
+                    isEditMode = false;
+                    applyEditUiState();
+                    renderView();
+                    toast('Mode Admin dikunci kembali.', 'ok');
+                    return;
+                }
+                musikaOpenPinModal();
+            }
+
+            function musikaOpenPinModal() {
+                const modal = document.getElementById('musikaPinModal');
+                const inp = document.getElementById('musikaPinInput');
+                if (inp) inp.value = '';
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+                setTimeout(() => { if (inp) inp.focus(); }, 60);
+            }
+
+            function musikaClosePinModal() {
+                const modal = document.getElementById('musikaPinModal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            }
+
+            function musikaVerifyPin(event) {
+                event.preventDefault();
+                const inp = document.getElementById('musikaPinInput');
+                const val = inp ? inp.value.trim() : '';
+                const expected = (state.adminPin || '123456').trim();
+                if (val === expected) {
+                    isEditMode = true;
+                    musikaClosePinModal();
+                    applyEditUiState();
+                    renderView();
+                    toast('Selamat datang Admin! Silakan edit lalu klik Download index.html Permanen.', 'ok');
+                } else {
+                    toast('PIN Admin salah. Coba lagi.', 'warn');
+                }
+            }
+
+            function musikaChangeAdminPin() {
+                const nextPin = window.prompt('Masukkan PIN Admin baru (minimal 4 karakter):', state.adminPin || '123456');
+                if (!nextPin) return;
+                const clean = nextPin.trim();
+                if (clean.length < 4) {
+                    toast('PIN minimal 4 karakter.', 'warn');
+                    return;
+                }
+                state.adminPin = clean;
+                saveState();
+                toast('PIN Admin berhasil diperbarui. Klik Download index.html Permanen agar ikut tersimpan.', 'ok');
+            }
+
+            function musikaDownloadPermanentHTML() {
+                try {
+                    const serialized = JSON.stringify(state).replace(/<\/script>/gi, '<\\/script>');
+                    const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                    const updatedHtml = fullHtml.replace(
+                        /const EMBEDDED_PERMANENT_DATA = [\s\S]*?;/,
+                        'const EMBEDDED_PERMANENT_DATA = ' + serialized + ';'
+                    );
+                    const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'index.html';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    toast('File index.html Permanen terunduh! Upload file ini ke tiiny.host.', 'ok');
+                } catch (e) {
+                    toast('Gagal membuat file index.html permanen.', 'warn');
+                }
+            }
+
+            function renderApp() {
+                highlightNav();
+                renderFooterContact();
+                applyEditUiState();
+                renderView();
+            }
+
+            function highlightNav() {
+                const activeKey = currentView === 'instrument' ? 'classes' : currentView;
+                document.querySelectorAll('.musika-nav-item').forEach(el => {
+                    if (el.getAttribute('data-nav') === activeKey) {
+                        el.classList.add('text-golddark', 'font-bold', 'underline', 'underline-offset-8', 'decoration-2', 'decoration-gold');
+                    } else {
+                        el.classList.remove('text-golddark', 'font-bold', 'underline', 'underline-offset-8', 'decoration-2', 'decoration-gold');
+                    }
+                });
+            }
+
+            function renderFooterContact() {
+                const el = document.getElementById('musikaFooterContactBox');
+                if (!el) return;
+                const c = state.contact;
+                el.innerHTML = `
+                    <p><strong class="text-darkbrown">Email:</strong> ${esc(c.email)}</p>
+                    <p><strong class="text-darkbrown">WhatsApp:</strong> ${esc(c.whatsapp)}</p>
+                    <p><strong class="text-darkbrown">Instagram:</strong> ${esc(c.instagram)}</p>
+                    <p><strong class="text-darkbrown">Program:</strong> ${esc(c.address)}</p>
+                `;
+            }
+
+            function renderView() {
+                const container = document.getElementById('musikaAppView');
+                if (!container) return;
+
+                let content = '';
+                if (currentView === 'classes') content = viewClasses();
+                else if (currentView === 'instrument') content = viewInstrument(currentInstrumentId);
+                else if (currentView === 'teachers') content = viewTeachers();
+                else if (currentView === 'program') content = viewProgram();
+                else if (currentView === 'contact') content = viewContact();
+                else content = viewHome();
+
+                container.innerHTML = `<div class="view-enter">${content}</div>`;
+            }
+
+            function viewHome() {
+                const cards = state.instruments.map(inst => `
+                    <article class="rounded-3xl bg-beige/75 border border-lightbrown/30 overflow-hidden card-elevate flex flex-col">
+                        <div class="relative bg-beige border-b border-lightbrown/20 overflow-hidden">
+                            <img src="${esc(inst.coverImage)}" alt="Sampul kelas ${esc(inst.name)}" onerror="musikaHandleImgFallback(this, '${esc(inst.name)}', 'Pengajar: ${esc(inst.teacherName)}')" class="w-full h-48 object-cover block">
+                            <div class="absolute inset-0 bg-gradient-to-t from-darkbrown/30 via-transparent to-transparent pointer-events-none"></div>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-golddark">5 Pertemuan • Pemula</span>
+                                <h3 class="font-serif text-2xl font-bold text-darkbrown mt-1">${esc(inst.name)}</h3>
+                                <p class="text-xs font-semibold text-lightbrown mt-1">Pengajar: ${esc(inst.teacherName)}</p>
+                            </div>
+                            <button type="button" onclick="musikaNav('instrument', '${inst.id}')" class="mt-5 w-full py-3 px-4 rounded-xl bg-gold hover:bg-golddark text-white text-xs sm:text-sm font-semibold transition">
+                                Explore Class
+                            </button>
+                        </div>
+                    </article>
+                `).join('');
+
+                return `
+                    <section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-beige/75 to-cream border-b border-lightbrown/20">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="grid lg:grid-cols-12 gap-10 items-center">
+                                <div class="lg:col-span-6 text-center lg:text-left">
+                                    <span class="inline-block px-3.5 py-1 rounded-full bg-cream border border-gold/60 text-golddark text-xs font-semibold mb-4">
+                                        Online Music Learning Platform
+                                    </span>
+                                    <h1 class="font-serif text-4xl sm:text-5xl font-bold text-darkbrown leading-tight">
+                                        Discover Your Musical Talent
+                                    </h1>
+                                    <p class="font-serif italic text-lg sm:text-xl text-golddark mt-2.5">
+                                        "Learn Music, Grow with Harmony."
+                                    </p>
+                                    <p class="text-sm sm:text-base text-darkbrown/85 mt-4 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                                        Mulai perjalanan musikmu bersama Musika Academy. Belajar alat musik dengan cara yang menyenangkan, kreatif, dan interaktif.
+                                    </p>
+                                    <div class="mt-7 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+                                        <button type="button" onclick="musikaNav('classes')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gold hover:bg-golddark text-white text-sm font-semibold shadow-sm transition">
+                                            Explore Our Classes
+                                        </button>
+                                        <button type="button" onclick="musikaNav('teachers')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-beige hover:bg-lightbrown/15 text-darkbrown border border-lightbrown/40 text-sm font-semibold transition">
+                                            Meet Our Teachers
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="lg:col-span-6">
+                                    <div class="rounded-3xl overflow-hidden border border-lightbrown/30 bg-beige shadow-md">
+                                        <img src="${state.heroCover}" alt="Ilustrasi violin, cello, piano, guitar, vocal, dan saxophone Musika Academy" class="w-full h-auto block">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="py-14 sm:py-16">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-widest text-golddark">6 Kelas Pilihan</span>
+                                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-darkbrown mt-1">Our Classes</h2>
+                                </div>
+                                <button type="button" onclick="musikaNav('classes')" class="text-xs sm:text-sm font-semibold text-golddark hover:underline self-start sm:self-auto">
+                                    Lihat Semua Detail Kelas &rarr;
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                                ${cards}
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="py-14 bg-beige/70 border-y border-lightbrown/25">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="grid lg:grid-cols-12 gap-10 items-start">
+                                <div class="lg:col-span-6 space-y-4">
+                                    <span class="text-xs font-bold uppercase tracking-widest text-golddark">Tentang Platform</span>
+                                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-darkbrown">About Musika Academy</h2>
+                                    <p class="text-sm sm:text-base text-darkbrown/90 leading-relaxed">
+                                        Musika Academy adalah platform pembelajaran musik online yang memberikan kesempatan kepada anak-anak untuk mengenal dan mempelajari berbagai instrumen musik melalui video pembelajaran bertahap.
+                                    </p>
+                                    <p class="text-sm text-lightbrown leading-relaxed">
+                                        Tempat belajar musik yang menyenangkan, kreatif, dan interaktif untuk membantu anak-anak mengenal alat musik, mengembangkan kreativitas, serta meningkatkan kemampuan bermusik.
+                                    </p>
+                                    <div class="grid grid-cols-3 gap-3 pt-2">
+                                        <div class="p-4 rounded-2xl bg-cream border border-lightbrown/30 text-center">
+                                            <p class="font-serif text-2xl font-bold text-golddark">6</p>
+                                            <p class="text-xs text-lightbrown mt-0.5">Instrumen</p>
+                                        </div>
+                                        <div class="p-4 rounded-2xl bg-cream border border-lightbrown/30 text-center">
+                                            <p class="font-serif text-2xl font-bold text-golddark">30</p>
+                                            <p class="text-xs text-lightbrown mt-0.5">Pertemuan</p>
+                                        </div>
+                                        <div class="p-4 rounded-2xl bg-cream border border-lightbrown/30 text-center">
+                                            <p class="font-serif text-2xl font-bold text-golddark">5</p>
+                                            <p class="text-xs text-lightbrown mt-0.5">Tahap Belajar</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="lg:col-span-6">
+                                    <div class="relative rounded-3xl overflow-hidden border border-lightbrown/30 bg-beige shadow-md">
+                                        <img src="${esc(state.heroCover)}" alt="Foto alat musik klasik Musika Academy" onerror="musikaHandleImgFallback(this, 'MUSIKA ACADEMY', 'Learn Music, Grow with Harmony.')" class="w-full h-72 sm:h-96 object-cover block">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-darkbrown/35 via-transparent to-cream/10 pointer-events-none"></div>
+                                        <div class="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-auto px-4 py-2 rounded-2xl bg-cream/95 backdrop-blur-xs border border-gold/60 text-xs font-serif font-bold text-darkbrown shadow-xs">
+                                            MUSIKA ACADEMY • 6 Instrumen Pembelajaran
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="py-14 sm:py-16">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="p-8 sm:p-10 rounded-3xl bg-beige border border-lightbrown/30 text-center">
+                                <span class="text-xs font-bold uppercase tracking-widest text-golddark">Kurikulum Bertahap</span>
+                                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-darkbrown mt-1">Learning Program</h2>
+                                <p class="text-sm text-darkbrown/85 max-w-2xl mx-auto mt-3 leading-relaxed">
+                                    Setiap kelas memiliki lima pertemuan video pembelajaran yang disusun dari tingkat dasar hingga praktik lagu sederhana.
+                                </p>
+                                <div class="mt-6 flex flex-wrap justify-center gap-3">
+                                    <button type="button" onclick="musikaNav('program')" class="px-6 py-3 rounded-xl bg-gold hover:bg-golddark text-white text-xs sm:text-sm font-semibold transition">
+                                        Lihat 5 Tahap Learning Program
+                                    </button>
+                                    <button type="button" onclick="musikaNav('teachers')" class="px-6 py-3 rounded-xl bg-cream hover:bg-lightbrown/15 text-darkbrown border border-lightbrown/40 text-xs sm:text-sm font-semibold transition">
+                                        Lihat Profil Pengajar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }
+
+            function viewClasses() {
+                return `
+                    <section class="py-12 sm:py-16">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="max-w-2xl mb-10">
+                                <span class="text-xs font-bold uppercase tracking-widest text-golddark">Enam Kelas Instrumen</span>
+                                <h1 class="font-serif text-3xl sm:text-4xl font-bold text-darkbrown mt-1">Our Classes</h1>
+                                <p class="text-sm sm:text-base text-lightbrown mt-2 leading-relaxed">
+                                    Pilih salah satu instrumen berikut untuk membuka halaman kelas lengkap dengan 5 pertemuan video, kuis dikit-dikit, dan tugas latihan mandiri.
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                                ${state.instruments.map(inst => {
+                                    const done = countDone(inst.id);
+                                    return `
+                                        <article class="rounded-3xl bg-beige/75 border border-lightbrown/30 overflow-hidden card-elevate flex flex-col">
+                                            <div class="bg-beige border-b border-lightbrown/20">
+                                                <div class="relative overflow-hidden">
+                                                    <img src="${esc(inst.coverImage)}" alt="Sampul kelas ${esc(inst.name)}" onerror="musikaHandleImgFallback(this, '${esc(inst.name)}', 'Pengajar: ${esc(inst.teacherName)}')" class="w-full h-52 object-cover block">
+                                                    <div class="absolute inset-0 bg-gradient-to-t from-darkbrown/25 via-transparent to-transparent pointer-events-none"></div>
+                                                </div>
+                                                ${isEditMode ? `
+                                                    <div class="p-2.5 bg-cream/95 border-t border-lightbrown/25 flex items-center justify-between gap-2 text-xs">
+                                                        <label class="px-3 py-1.5 rounded-lg bg-gold text-white font-semibold cursor-pointer">
+                                                            Ganti Sampul dari Perangkat
+                                                            <input type="file" accept="image/*" class="hidden" onchange="musikaUploadCover(event, '${inst.id}')">
+                                                        </label>
+                                                        <button type="button" onclick="musikaResetCover('${inst.id}')" class="px-2.5 py-1.5 rounded-lg bg-beige border border-lightbrown/40 text-darkbrown font-semibold">
+                                                            Reset Foto Awal
+                                                        </button>
+                                                    </div>
+                                                ` : ''}
+                                            </div>
+                                            <div class="p-6 flex-1 flex flex-col justify-between">
+                                                <div>
+                                                    <div class="flex items-center justify-between gap-2">
+                                                        <h2 class="font-serif text-2xl font-bold text-darkbrown">${esc(inst.name)}</h2>
+                                                        <span class="text-xs font-semibold text-golddark bg-cream px-2.5 py-1 rounded-lg border border-lightbrown/25">
+                                                            ${done}/5 Selesai
+                                                        </span>
+                                                    </div>
+                                                    <p class="text-xs font-bold text-lightbrown mt-1">Pengajar: ${esc(inst.teacherName)}</p>
+                                                    <p class="text-xs sm:text-sm text-darkbrown/85 mt-3 leading-relaxed">${esc(inst.shortDesc)}</p>
+                                                </div>
+                                                <button type="button" onclick="musikaNav('instrument', '${inst.id}')" class="mt-6 w-full py-3 px-4 rounded-xl bg-gold hover:bg-golddark text-white text-xs sm:text-sm font-semibold transition">
+                                                    Buka Kelas ${esc(inst.name)} &rarr;
+                                                </button>
+                                            </div>
+                                        </article>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }
+
+            function viewInstrument(instId) {
+                const inst = getInst(instId);
+                const done = countDone(inst.id);
+                const pct = Math.round((done / 5) * 100);
+
+                const tabs = state.instruments.map(item => {
+                    const active = item.id === inst.id;
+                    return `
+                        <button type="button" onclick="musikaNav('instrument', '${item.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${active ? 'bg-gold text-white' : 'bg-beige hover:bg-lightbrown/15 text-darkbrown border border-lightbrown/30'}">
+                            ${esc(item.name)}
+                        </button>
+                    `;
+                }).join('');
+
+                const lessonsHtml = inst.lessons.map((lesson, idx) => {
+                    const playerKey = `${inst.id}_${lesson.number}`;
+                    const playerOpen = Boolean(openPlayers[playerKey]);
+                    const embedUrl = parseYouTubeUrl(lesson.videoUrl);
+                    const completed = isDone(inst.id, lesson.number);
+
+                    let videoBox = '';
+                    if (!playerOpen) {
+                        videoBox = `
+                            <div class="rounded-2xl bg-cream border border-lightbrown/30 p-6 text-center">
+                                <p class="font-serif text-base font-bold text-darkbrown">Pertemuan ${lesson.number} • Durasi ${esc(lesson.duration)}</p>
+                                <p class="text-xs text-lightbrown mt-1">
+                                    ${embedUrl ? 'Video pembelajaran YouTube telah tertaut. Klik tombol di bawah untuk menonton.' : 'Belum ada video yang ditayangkan. Klik tombol di bawah untuk membuka area video.'}
+                                </p>
+                                <button type="button" onclick="musikaTogglePlayer('${inst.id}', ${lesson.number})" class="mt-4 px-5 py-2.5 rounded-xl bg-gold hover:bg-golddark text-white text-xs font-semibold transition">
+                                    Tonton Pembelajaran
+                                </button>
+                            </div>
+                        `;
+                    } else if (embedUrl) {
+                        videoBox = `
+                            <div class="space-y-2.5">
+                                <div class="relative w-full pt-[56.25%] rounded-2xl overflow-hidden border border-lightbrown/40 bg-darkbrown">
+                                    <iframe
+                                        src="${embedUrl}"
+                                        title="${esc(inst.name)} - Pertemuan ${lesson.number}: ${esc(lesson.title)}"
+                                        class="absolute inset-0 w-full h-full"
+                                        frameborder="0"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen>
+                                    </iframe>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-lightbrown font-medium">Player Video Pembelajaran</span>
+                                    <button type="button" onclick="musikaTogglePlayer('${inst.id}', ${lesson.number})" class="px-3 py-1.5 rounded-lg bg-cream hover:bg-lightbrown/15 border border-lightbrown/30 text-darkbrown font-semibold">
+                                        Tutup Player
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        videoBox = `
+                            <div class="space-y-2.5">
+                                <div class="rounded-2xl bg-cream border-2 border-dashed border-lightbrown/40 p-8 text-center">
+                                    <p class="font-serif text-lg font-bold text-darkbrown">Video pembelajaran akan segera tersedia</p>
+                                    <p class="text-xs text-lightbrown mt-1.5 max-w-md mx-auto">
+                                        Slot video untuk <strong>${esc(inst.name)} – ${esc(inst.teacherName)}</strong> (Pertemuan ${lesson.number}) siap diisi link YouTube hasil rekaman pengajar.
+                                    </p>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="button" onclick="musikaTogglePlayer('${inst.id}', ${lesson.number})" class="px-3 py-1.5 rounded-lg bg-cream hover:bg-lightbrown/15 border border-lightbrown/30 text-xs text-darkbrown font-semibold">
+                                        Sembunyikan
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const miniQuizzesHtml = (lesson.quizzes || []).map((mq, qIdx) => {
+                        const ansKey = `${inst.id}_${lesson.number}_${qIdx}`;
+                        const chosen = lessonQuizAnswers[ansKey];
+                        return `
+                            <div class="pt-2.5 ${qIdx > 0 ? 'border-t border-lightbrown/20' : ''} space-y-1.5">
+                                <p class="text-xs font-bold text-darkbrown leading-snug">${esc(mq.q)}</p>
+                                <div class="space-y-1.5">
+                                    ${mq.options.map((opt, oIdx) => {
+                                        let cls = 'bg-beige/75 hover:bg-lightbrown/15 text-darkbrown border-lightbrown/30';
+                                        if (typeof chosen === 'number') {
+                                            if (oIdx === mq.correctIndex) cls = 'bg-emerald-700 text-white border-emerald-700';
+                                            else if (oIdx === chosen) cls = 'bg-red-700 text-white border-red-700';
+                                        }
+                                        return `
+                                            <button type="button" onclick="musikaAnswerLessonQuiz('${inst.id}', ${lesson.number}, ${qIdx}, ${oIdx})" class="w-full text-left px-3 py-2 rounded-xl border text-xs font-medium transition ${cls}">
+                                                ${esc(opt)}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                                ${typeof chosen === 'number' ? `
+                                    <p class="text-xs font-semibold ${chosen === mq.correctIndex ? 'text-emerald-800' : 'text-red-700'}">
+                                        ${chosen === mq.correctIndex ? esc(mq.explanation) : 'Belum tepat, silakan pilih jawaban lainnya.'}
+                                    </p>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <article class="rounded-3xl bg-beige/70 border border-lightbrown/30 p-6 sm:p-8 space-y-6">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-lightbrown/25">
+                                <div class="flex items-start gap-3.5">
+                                    <span class="w-10 h-10 rounded-2xl bg-gold text-white font-serif font-bold text-base flex items-center justify-center shrink-0">
+                                        ${lesson.number}
+                                    </span>
+                                    <div>
+                                        <span class="text-xs font-bold text-golddark">Pertemuan ${lesson.number} • ${esc(lesson.duration)}</span>
+                                        ${isEditMode ? `
+                                            <input type="text" value="${esc(lesson.title)}" onchange="musikaEditLesson('${inst.id}', ${idx}, 'title', this.value)" class="mt-1 w-full px-3 py-1.5 rounded-xl bg-cream border border-gold font-serif text-lg font-bold text-darkbrown">
+                                        ` : `
+                                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-darkbrown">${esc(lesson.title)}</h3>
+                                        `}
+                                    </div>
+                                </div>
+
+                                <button type="button" onclick="musikaToggleDone('${inst.id}', ${lesson.number})" class="self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold transition ${completed ? 'bg-emerald-700 text-white' : 'bg-cream hover:bg-lightbrown/15 text-darkbrown border border-lightbrown/40'}">
+                                    ${completed ? '✓ Selesai' : 'Tandai Selesai'}
+                                </button>
+                            </div>
+
+                            <div class="grid lg:grid-cols-12 gap-6 items-start">
+                                <div class="lg:col-span-7 space-y-3">
+                                    ${videoBox}
+
+                                    ${isEditMode ? `
+                                        <div class="p-3.5 rounded-2xl bg-cream border border-lightbrown/30">
+                                            <label for="musikaYtInput_${inst.id}_${idx}" class="block text-xs font-bold text-darkbrown mb-1.5">
+                                                Link Video YouTube (Slot ${esc(inst.name)} – Pertemuan ${lesson.number})
+                                            </label>
+                                            <div class="flex flex-col sm:flex-row gap-2">
+                                                <input type="url" id="musikaYtInput_${inst.id}_${idx}" value="${esc(lesson.videoUrl)}" placeholder="https://www.youtube.com/watch?v=... atau https://youtu.be/..." class="flex-1 px-3 py-2 rounded-xl bg-beige/60 border border-lightbrown/35 text-xs text-darkbrown focus:outline-none focus:border-gold">
+                                                <button type="button" onclick="musikaSaveYtUrl('${inst.id}', ${idx})" class="px-4 py-2 rounded-xl bg-gold hover:bg-golddark text-white text-xs font-semibold transition shrink-0">
+                                                    Simpan Video
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+
+                                    <div class="p-4 sm:p-5 rounded-2xl bg-cream border border-gold/55 space-y-2.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-bold uppercase tracking-wider text-golddark">Kuis Dikit-Dikit • Pertemuan ${lesson.number}</span>
+                                            <span class="text-[11px] text-lightbrown font-semibold">2 Soal Singkat</span>
+                                        </div>
+                                        ${miniQuizzesHtml}
+                                    </div>
+                                </div>
+
+                                <div class="lg:col-span-5 space-y-4">
+                                    <div>
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-golddark mb-1">Deskripsi Materi</h4>
+                                        ${isEditMode ? `
+                                            <textarea rows="3" onchange="musikaEditLesson('${inst.id}', ${idx}, 'description', this.value)" class="w-full p-2.5 rounded-xl bg-cream border border-gold text-xs text-darkbrown">${esc(lesson.description)}</textarea>
+                                        ` : `
+                                            <p class="text-xs sm:text-sm text-darkbrown/90 leading-relaxed">${esc(lesson.description)}</p>
+                                        `}
+                                    </div>
+
+                                    <div class="p-3.5 rounded-2xl bg-cream border border-lightbrown/25 space-y-1.5">
+                                        <p class="text-xs font-bold text-darkbrown">Materi Pembelajaran & Durasi</p>
+                                        ${isEditMode ? `
+                                            <input type="text" value="${esc(lesson.duration)}" onchange="musikaEditLesson('${inst.id}', ${idx}, 'duration', this.value)" placeholder="Durasi" class="w-full px-2.5 py-1.5 rounded-lg bg-beige border border-lightbrown/40 text-xs">
+                                            <input type="text" value="${esc(lesson.material)}" onchange="musikaEditLesson('${inst.id}', ${idx}, 'material', this.value)" placeholder="Ringkasan materi" class="w-full px-2.5 py-1.5 rounded-lg bg-beige border border-lightbrown/40 text-xs">
+                                        ` : `
+                                            <p class="text-xs text-lightbrown"><strong class="text-darkbrown">Durasi:</strong> ${esc(lesson.duration)}</p>
+                                            <p class="text-xs text-lightbrown leading-relaxed">${esc(lesson.material)}</p>
+                                        `}
+                                    </div>
+
+                                    <div class="p-4 rounded-2xl bg-cream border border-lightbrown/35 space-y-1.5">
+                                        <p class="text-xs font-bold text-golddark">Latihan / Tugas Mandiri (Practice Challenge)</p>
+                                        ${isEditMode ? `
+                                            <textarea rows="2" onchange="musikaEditLesson('${inst.id}', ${idx}, 'task', this.value)" class="w-full p-2 rounded-lg bg-beige border border-gold text-xs text-darkbrown">${esc(lesson.task)}</textarea>
+                                        ` : `
+                                            <p class="text-xs text-darkbrown leading-relaxed">${esc(lesson.task)}</p>
+                                        `}
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                const standaloneQuizHtml = STANDALONE_QUIZ.map((qItem, qIdx) => {
+                    const chosen = standaloneQuizAnswers[qIdx];
+                    return `
+                        <div class="p-4 rounded-2xl bg-cream border border-lightbrown/30 space-y-2.5">
+                            <p class="text-xs sm:text-sm font-bold text-darkbrown">${esc(qItem.q)}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                ${qItem.options.map((opt, oIdx) => {
+                                    let cls = 'bg-beige/70 hover:bg-lightbrown/15 text-darkbrown border-lightbrown/30';
+                                    if (typeof chosen === 'number') {
+                                        if (oIdx === qItem.correctIndex) cls = 'bg-emerald-700 text-white border-emerald-700';
+                                        else if (oIdx === chosen) cls = 'bg-red-700 text-white border-red-700';
+                                    }
+                                    return `
+                                        <button type="button" onclick="musikaAnswerStandaloneQuiz(${qIdx}, ${oIdx})" class="py-2 px-3 rounded-xl border text-xs font-medium text-left transition ${cls}">
+                                            ${esc(opt)}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                            ${typeof chosen === 'number' ? `
+                                <p class="text-xs font-semibold ${chosen === qItem.correctIndex ? 'text-emerald-800' : 'text-red-700'}">
+                                    ${chosen === qItem.correctIndex ? esc(qItem.explanation) : 'Coba pilih jawaban yang lain.'}
+                                </p>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <section class="py-10 sm:py-14">
+                        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <button type="button" onclick="musikaNav('classes')" class="text-xs sm:text-sm font-semibold text-lightbrown hover:text-golddark transition">
+                                    &larr; Kembali ke Our Classes
+                                </button>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${tabs}
+                                </div>
+                            </div>
+
+                            <div class="rounded-3xl bg-beige/80 border border-lightbrown/30 overflow-hidden">
+                                <div class="grid lg:grid-cols-12">
+                                    <div class="lg:col-span-5 bg-beige border-b lg:border-b-0 lg:border-r border-lightbrown/25 flex flex-col">
+                                        <div class="relative flex-1 overflow-hidden">
+                                            <img src="${esc(inst.coverImage)}" alt="Sampul kelas ${esc(inst.name)}" onerror="musikaHandleImgFallback(this, '${esc(inst.name)}', 'Pengajar: ${esc(inst.teacherName)}')" class="w-full h-64 lg:h-full object-cover block">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-darkbrown/25 via-transparent to-transparent pointer-events-none"></div>
+                                        </div>
+                                        ${isEditMode ? `
+                                            <div class="p-3 bg-cream border-t border-lightbrown/25 flex items-center justify-between gap-2 text-xs">
+                                                <label class="px-3 py-1.5 rounded-lg bg-gold text-white font-semibold cursor-pointer">
+                                                    Ganti Sampul dari Perangkat
+                                                    <input type="file" accept="image/*" class="hidden" onchange="musikaUploadCover(event, '${inst.id}')">
+                                                </label>
+                                                <button type="button" onclick="musikaResetCover('${inst.id}')" class="px-2.5 py-1.5 rounded-lg bg-beige border border-lightbrown/40 text-darkbrown font-semibold">
+                                                    Reset Foto Awal
+                                                </button>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+
+                                    <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-5">
+                                        <div>
+                                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                                <span class="px-3 py-1 rounded-full bg-gold text-white text-xs font-bold">Level: Beginner</span>
+                                                <span class="px-3 py-1 rounded-full bg-cream border border-lightbrown/30 text-darkbrown text-xs font-semibold">5 Pertemuan</span>
+                                            </div>
+                                            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-darkbrown">${esc(inst.name)}</h1>
+                                            <p class="text-sm font-bold text-golddark mt-1">Pengajar: ${esc(inst.teacherName)}</p>
+
+                                            ${isEditMode ? `
+                                                <textarea rows="2" onchange="musikaEditInst('${inst.id}', 'shortDesc', this.value)" class="mt-3 w-full p-2.5 rounded-xl bg-cream border border-gold text-xs sm:text-sm text-darkbrown">${esc(inst.shortDesc)}</textarea>
+                                            ` : `
+                                                <p class="text-xs sm:text-sm text-darkbrown/85 mt-3 leading-relaxed">${esc(inst.shortDesc)}</p>
+                                            `}
+
+                                            <div class="mt-4 p-4 rounded-2xl bg-cream border border-lightbrown/25">
+                                                <h2 class="font-serif text-base font-bold text-darkbrown mb-2">Learning Objectives</h2>
+                                                <ul class="space-y-1.5 text-xs text-lightbrown list-disc list-inside">
+                                                    ${inst.objectives.map(o => `<li>${esc(o)}</li>`).join('')}
+                                                </ul>
+                                            </div>
+                                        </div>
+
+                                        <div class="pt-4 border-t border-lightbrown/25 space-y-2.5">
+                                            <div class="flex items-center justify-between text-xs font-bold">
+                                                <span class="text-darkbrown">Learning Progress: ${done}/5 Pertemuan</span>
+                                                <span class="text-golddark">${pct}%</span>
+                                            </div>
+                                            <div class="w-full h-3 rounded-full bg-cream border border-lightbrown/30 overflow-hidden">
+                                                <div class="h-full bg-gold transition-all duration-300" style="width: ${pct}%;"></div>
+                                            </div>
+                                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                                <span class="text-xs text-lightbrown">Selesaikan 5 pertemuan untuk mencetak sertifikat kelas.</span>
+                                                <button type="button" onclick="musikaOpenCertModal('${inst.id}')" class="px-4 py-2 rounded-xl bg-gold hover:bg-golddark text-white text-xs font-semibold transition">
+                                                    Sertifikat Kelulusan
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-6">
+                                <div>
+                                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-darkbrown">Daftar Lima Pertemuan</h2>
+                                    <p class="text-xs sm:text-sm text-lightbrown mt-1">Setiap pertemuan dilengkapi slot video YouTube, catatan materi, tugas mandiri, dan kuis dikit-dikit.</p>
+                                </div>
+                                ${lessonsHtml}
+                            </div>
+
+                            <div class="grid lg:grid-cols-12 gap-8 pt-4">
+                                <div class="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-beige/75 border border-lightbrown/30 space-y-4">
+                                    <div>
+                                        <span class="text-xs font-bold uppercase tracking-wider text-golddark">Kuis Umum Musik</span>
+                                        <h2 class="font-serif text-2xl font-bold text-darkbrown mt-0.5">Musical Quiz</h2>
+                                    </div>
+                                    <div class="space-y-3">
+                                        ${standaloneQuizHtml}
+                                    </div>
+                                </div>
+
+                                <div class="lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-beige/75 border border-lightbrown/30">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-golddark">Evaluasi Belajar</span>
+                                    <h2 class="font-serif text-2xl font-bold text-darkbrown mt-0.5 mb-4">Student Feedback</h2>
+                                    <form onsubmit="musikaSubmitFeedback(event, '${inst.id}')" class="space-y-3.5">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-darkbrown mb-1">Nama Siswa / Orang Tua</label>
+                                            <input type="text" required placeholder="Contoh: Aisyah (Kelas 4 SD)" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-lightbrown/35 text-xs text-darkbrown focus:outline-none focus:border-gold">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-darkbrown mb-1">Penilaian Pembelajaran</label>
+                                            <select class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-lightbrown/35 text-xs text-darkbrown focus:outline-none focus:border-gold">
+                                                <option value="Sangat Menyenangkan">Sangat Menyenangkan & Mudah Dipahami</option>
+                                                <option value="Menyenangkan">Menyenangkan</option>
+                                                <option value="Cukup Membantu">Cukup Membantu</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-darkbrown mb-1">Kesan & Saran</label>
+                                            <textarea rows="4" required placeholder="Tuliskan pesan atau pengalaman belajar..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-lightbrown/35 text-xs text-darkbrown focus:outline-none focus:border-gold"></textarea>
+                                        </div>
+                                        <button type="submit" class="w-full py-3 rounded-xl bg-gold hover:bg-golddark text-white text-xs sm:text-sm font-semibold transition">
+                                            Kirim Feedback
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }
+
+            function viewTeachers() {
+                return `
+                    <section class="py-12 sm:py-16">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10">
+                                <div class="max-w-2xl">
+                                    <span class="text-xs font-bold uppercase tracking-widest text-golddark">Profil Pengajar</span>
+                                    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-darkbrown mt-1">Our Teachers</h1>
+                                    <p class="text-sm sm:text-base text-lightbrown mt-2 leading-relaxed">
+                                        ${isEditMode
+                                            ? 'Klik bingkai foto guru untuk mengunggah foto dari perangkat, atau pilih 6 foto sekaligus (Urut 1–6: Shelvy, Lince, Raif, Geno, Chelsa, Farhan).'
+                                            : 'Kenali para pengajar alat musik di MUSIKA ACADEMY. Aktifkan Mode Admin di atas untuk mengunggah atau mengubah foto guru.'}
+                                    </p>
+                                </div>
+                                ${isEditMode ? `
+                                    <div class="shrink-0">
+                                        <label class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gold hover:bg-golddark text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                                <polyline points="17 8 12 3 7 8"></polyline>
+                                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                                            </svg>
+                                            <span>Pilih 6 Foto Sekaligus (Urut 1–6)</span>
+                                            <input type="file" accept="image/*" multiple class="hidden" onchange="musikaBatchUploadTeachers(event)">
+                                        </label>
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                                ${state.instruments.map(inst => {
+                                    const hasPhoto = Boolean(inst.teacherPhoto && inst.teacherPhoto.trim() !== '');
+                                    let photoBlock = '';
+                                    if (hasPhoto && isEditMode) {
+                                        photoBlock = `
+                                            <div class="space-y-2.5">
+                                                <label class="block relative rounded-2xl overflow-hidden border-2 border-gold bg-cream cursor-pointer group" title="Klik untuk mengganti foto dari perangkat">
+                                                    <img src="${inst.teacherPhoto}" alt="Foto pengajar ${esc(inst.teacherName)}" class="w-full h-60 object-cover object-top block">
+                                                    <span class="absolute inset-x-0 bottom-0 py-2 bg-darkbrown/75 text-cream text-xs font-semibold text-center opacity-0 group-hover:opacity-100 transition">
+                                                        Klik untuk Ganti Foto dari Perangkat
+                                                    </span>
+                                                    <input type="file" accept="image/*" class="hidden" onchange="musikaUploadTeacherPhoto(event, '${inst.id}')">
+                                                </label>
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <label class="flex-1 py-2 px-3 rounded-xl bg-gold hover:bg-golddark text-white text-xs font-semibold text-center cursor-pointer transition">
+                                                        Unggah Foto dari Perangkat
+                                                        <input type="file" accept="image/*" class="hidden" onchange="musikaUploadTeacherPhoto(event, '${inst.id}')">
+                                                    </label>
+                                                    <button type="button" onclick="musikaClearTeacherPhoto('${inst.id}')" class="py-2 px-3 rounded-xl bg-cream hover:bg-red-50 border border-lightbrown/40 text-xs font-semibold text-darkbrown transition">
+                                                        Hapus Foto
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        `;
+                                    } else if (hasPhoto) {
+                                        photoBlock = `
+                                            <div class="rounded-2xl overflow-hidden border border-gold/60 bg-cream">
+                                                <img src="${inst.teacherPhoto}" alt="Foto pengajar ${esc(inst.teacherName)}" class="w-full h-60 object-cover object-top block">
+                                            </div>
+                                        `;
+                                    } else if (isEditMode) {
+                                        photoBlock = `
+                                            <div class="space-y-2.5">
+                                                <label class="h-60 rounded-2xl border-2 border-dashed border-gold bg-cream/90 hover:bg-cream flex flex-col items-center justify-center p-5 text-center cursor-pointer transition group">
+                                                    <span class="w-12 h-12 rounded-2xl bg-beige border border-gold/60 text-golddark flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                                                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                                            <circle cx="12" cy="13" r="4"></circle>
+                                                        </svg>
+                                                    </span>
+                                                    <span class="text-xs font-semibold text-darkbrown leading-snug">
+                                                        Belum ada foto guru — klik untuk unggah dari perangkat
+                                                    </span>
+                                                    <span class="text-[11px] text-lightbrown mt-1">
+                                                        Format JPG, PNG, atau WEBP
+                                                    </span>
+                                                    <input type="file" accept="image/*" class="hidden" onchange="musikaUploadTeacherPhoto(event, '${inst.id}')">
+                                                </label>
+                                                <label class="block w-full py-2.5 px-4 rounded-xl bg-gold hover:bg-golddark text-white text-xs font-semibold text-center cursor-pointer transition">
+                                                    Unggah Foto dari Perangkat
+                                                    <input type="file" accept="image/*" class="hidden" onchange="musikaUploadTeacherPhoto(event, '${inst.id}')">
+                                                </label>
+                                            </div>
+                                        `;
+                                    } else {
+                                        photoBlock = `
+                                            <div class="h-60 rounded-2xl border-2 border-dashed border-lightbrown/40 bg-cream/80 flex flex-col items-center justify-center p-5 text-center">
+                                                <span class="text-xs font-semibold text-lightbrown">Foto ${esc(inst.teacherName)} belum dipasang</span>
+                                            </div>
+                                        `;
+                                    }
+
+                                    return `
+                                        <article class="rounded-3xl bg-beige/75 border border-lightbrown/30 overflow-hidden card-elevate flex flex-col">
+                                            <div class="p-4 bg-beige border-b border-lightbrown/20">
+                                                ${photoBlock}
+                                            </div>
+
+                                            <div class="p-6 flex-1 flex flex-col justify-between">
+                                                <div class="space-y-2">
+                                                    <span class="inline-block px-2.5 py-0.5 rounded-lg bg-cream border border-lightbrown/30 text-[11px] font-bold text-golddark">
+                                                        ${esc(inst.name)}
+                                                    </span>
+                                                    ${isEditMode ? `
+                                                        <div class="space-y-2 pt-1">
+                                                            <label class="block text-[11px] font-bold text-darkbrown">Nama Pengajar</label>
+                                                            <input type="text" value="${esc(inst.teacherName)}" onchange="musikaEditInst('${inst.id}', 'teacherName', this.value)" class="w-full px-3 py-1.5 rounded-xl bg-cream border border-gold font-serif text-base font-bold text-darkbrown">
+
+                                                            <label class="block text-[11px] font-bold text-darkbrown">Pengalaman / Keahlian</label>
+                                                            <input type="text" value="${esc(inst.teacherExpertise)}" onchange="musikaEditInst('${inst.id}', 'teacherExpertise', this.value)" class="w-full px-3 py-1.5 rounded-xl bg-cream border border-gold text-xs text-darkbrown">
+
+                                                            <label class="block text-[11px] font-bold text-darkbrown">Deskripsi Singkat</label>
+                                                            <textarea rows="3" onchange="musikaEditInst('${inst.id}', 'teacherBio', this.value)" class="w-full p-2.5 rounded-xl bg-cream border border-gold text-xs text-darkbrown">${esc(inst.teacherBio)}</textarea>
+                                                        </div>
+                                                    ` : `
+                                                        <h2 class="font-serif text-2xl font-bold text-darkbrown">${esc(inst.teacherName)}</h2>
+                                                        <p class="text-xs font-bold text-lightbrown">${esc(inst.teacherExpertise)}</p>
+                                                        <p class="text-xs sm:text-sm text-darkbrown/85 leading-relaxed pt-1">${esc(inst.teacherBio)}</p>
+                                                    `}
+                                                </div>
+
+                                                <button type="button" onclick="musikaNav('instrument', '${inst.id}')" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-cream hover:bg-lightbrown/15 border border-lightbrown/40 text-darkbrown text-xs font-semibold transition">
+                                                    Buka Kelas ${esc(inst.name)} &rarr;
+                                                </button>
+                                            </div>
+                                        </article>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }
+
+            function viewProgram() {
+                const steps = [
+                    { num: '1', en: 'Introduction', id: 'Pengenalan alat musik', desc: 'Mengenal bentuk instrumen, bagian-bagiannya, dan cara merawat alat musik dengan aman sejak pertemuan pertama.' },
+                    { num: '2', en: 'Basic Technique', id: 'Mempelajari teknik dasar', desc: 'Melatih posisi duduk atau berdiri yang nyaman, cara memegang instrumen, dan teknik awal menghasilkan bunyi.' },
+                    { num: '3', en: 'Musical Understanding', id: 'Memahami nada dan dasar musik', desc: 'Mengenal nama nada, letak senar atau tuts, ketukan, dan membaca not dasar yang ramah bagi anak sekolah dasar.' },
+                    { num: '4', en: 'Practice', id: 'Latihan memainkan instrumen', desc: 'Melatih kelancaran jari, pernapasan, dan penjarian melalui latihan terarah serta tantangan tugas mandiri.' },
+                    { num: '5', en: 'Performance', id: 'Mempraktikkan lagu sederhana', desc: 'Menggabungkan seluruh teknik dasar untuk memainkan atau menyanyikan lagu sederhana secara penuh percaya diri.' }
+                ];
+
+                return `
+                    <section class="py-12 sm:py-16">
+                        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                            <div class="max-w-2xl">
+                                <span class="text-xs font-bold uppercase tracking-widest text-golddark">Sistem Pembelajaran</span>
+                                <h1 class="font-serif text-3xl sm:text-4xl font-bold text-darkbrown mt-1">Learning Program</h1>
+                                <p class="text-sm sm:text-base text-lightbrown mt-2 leading-relaxed">
+                                    Sistem pembelajaran di Musika Academy dirancang bertahap dan ramah pemula dalam lima tahap utama di setiap kelas instrumen.
+                                </p>
+                            </div>
+
+                            <div class="space-y-4">
+                                ${steps.map(s => `
+                                    <div class="p-6 rounded-3xl bg-beige/75 border border-lightbrown/30 flex flex-col sm:flex-row sm:items-center gap-4">
+                                        <span class="w-11 h-11 rounded-2xl bg-gold text-white font-serif font-bold text-lg flex items-center justify-center shrink-0">
+                                            ${s.num}
+                                        </span>
+                                        <div>
+                                            <h2 class="font-serif text-xl font-bold text-darkbrown">${s.num}. ${esc(s.en)} <span class="text-sm font-sans font-semibold text-golddark">– ${esc(s.id)}</span></h2>
+                                            <p class="text-xs sm:text-sm text-darkbrown/85 mt-1 leading-relaxed">${esc(s.desc)}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <div class="p-6 sm:p-8 rounded-3xl bg-beige border border-lightbrown/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div>
+                                    <h3 class="font-serif text-xl font-bold text-darkbrown">Mulai Belajar dari Tahap Pertama</h3>
+                                    <p class="text-xs sm:text-sm text-lightbrown mt-0.5">Pilih instrumen favoritmu dan ikuti 5 pertemuan secara bertahap.</p>
+                                </div>
+                                <button type="button" onclick="musikaNav('classes')" class="px-6 py-3 rounded-xl bg-gold hover:bg-golddark text-white text-xs sm:text-sm font-semibold transition shrink-0">
+                                    Explore Our Classes
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }
+
+            function viewContact() {
+                const c = state.contact;
+                return `
+                    <section class="py-12 sm:py-16">
+                        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="max-w-2xl mb-10">
+                                <span class="text-xs font-bold uppercase tracking-widest text-golddark">Hubungi Kami</span>
+                                <h1 class="font-serif text-3xl sm:text-4xl font-bold text-darkbrown mt-1">Contact Us</h1>
+                                <p class="text-sm sm:text-base text-lightbrown mt-2 leading-relaxed">
+                                    Silakan kirimkan pertanyaan atau pesan Anda melalui formulir di bawah ini. Informasi kontak dan tautan Google Forms dapat diubah kapan saja dalam Mode Admin.
+                                </p>
+                            </div>
+
+                            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                                <div class="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-beige/75 border border-lightbrown/30 space-y-6">
+                                    <h2 class="font-serif text-2xl font-bold text-darkbrown">Form Pesan Pengunjung</h2>
+                                    <form onsubmit="musikaSubmitContact(event)" class="space-y-4">
+                                        <div>
+                                            <label for="musikaVisitorName" class="block text-xs font-semibold text-darkbrown mb-1">Nama Pengunjung</label>
+                                            <input type="text" id="musikaVisitorName" required placeholder="Masukkan nama lengkap Anda" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-lightbrown/35 text-sm text-darkbrown focus:outline-none focus:border-gold">
+                                        </div>
+                                        <div>
+                                            <label for="musikaVisitorMessage" class="block text-xs font-semibold text-darkbrown mb-1">Pesan atau Pertanyaan</label>
+                                            <textarea id="musikaVisitorMessage" rows="4" required placeholder="Tuliskan pertanyaan seputar kelas musik..." class="w-full px-4 py-2.5 rounded-xl bg-cream border border-lightbrown/35 text-sm text-darkbrown focus:outline-none focus:border-gold"></textarea>
+                                        </div>
+                                        <button type="submit" class="px-6 py-3 rounded-xl bg-gold hover:bg-golddark text-white text-sm font-semibold transition">
+                                            Kirim
+                                        </button>
+                                        <div id="musikaContactAck" class="hidden p-3.5 rounded-xl bg-cream border border-gold text-xs text-darkbrown font-medium"></div>
+                                    </form>
+
+                                    <div class="pt-5 border-t border-lightbrown/25 space-y-2.5">
+                                        <h3 class="font-serif text-lg font-bold text-darkbrown">Integrasi Google Forms</h3>
+                                        ${isEditMode ? `
+                                            <div class="space-y-2">
+                                                <label class="block text-xs font-semibold text-darkbrown">Tautan Google Forms Kelompok</label>
+                                                <input type="url" value="${esc(c.googleFormUrl)}" onchange="musikaEditContact('googleFormUrl', this.value)" placeholder="https://docs.google.com/forms/..." class="w-full px-3 py-2 rounded-xl bg-cream border border-gold text-xs">
+                                            </div>
+                                        ` : ''}
+                                        ${c.googleFormUrl ? `
+                                            <a href="${esc(c.googleFormUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-cream hover:bg-lightbrown/15 border border-gold text-xs font-semibold text-darkbrown transition">
+                                                Buka Google Forms &rarr;
+                                            </a>
+                                        ` : `
+                                            <p class="text-xs text-lightbrown">Aktifkan Mode Admin untuk memasang tautan Google Forms kelompok Anda.</p>
+                                        `}
+                                    </div>
+                                </div>
+
+                                <div class="lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-beige/75 border border-lightbrown/30 space-y-4">
+                                    <h2 class="font-serif text-2xl font-bold text-darkbrown">Informasi Kontak</h2>
+                                    ${isEditMode ? `
+                                        <div class="space-y-3 text-xs">
+                                            <div>
+                                                <label class="block font-bold text-darkbrown mb-1">Email</label>
+                                                <input type="text" value="${esc(c.email)}" onchange="musikaEditContact('email', this.value)" class="w-full px-3 py-2 rounded-xl bg-cream border border-gold">
+                                            </div>
+                                            <div>
+                                                <label class="block font-bold text-darkbrown mb-1">WhatsApp</label>
+                                                <input type="text" value="${esc(c.whatsapp)}" onchange="musikaEditContact('whatsapp', this.value)" class="w-full px-3 py-2 rounded-xl bg-cream border border-gold">
+                                            </div>
+                                            <div>
+                                                <label class="block font-bold text-darkbrown mb-1">Instagram</label>
+                                                <input type="text" value="${esc(c.instagram)}" onchange="musikaEditContact('instagram', this.value)" class="w-full px-3 py-2 rounded-xl bg-cream border border-gold">
+                                            </div>
+                                            <div>
+                                                <label class="block font-bold text-darkbrown mb-1">Keterangan / Layanan</label>
+                                                <textarea rows="2" onchange="musikaEditContact('address', this.value)" class="w-full p-2.5 rounded-xl bg-cream border border-gold">${esc(c.address)}</textarea>
+                                            </div>
+                                        </div>
+                                    ` : `
+                                        <div class="space-y-3 text-xs sm:text-sm text-darkbrown">
+                                            <div class="p-3.5 rounded-2xl bg-cream border border-lightbrown/25">
+                                                <span class="text-xs font-bold text-golddark block">Email</span>
+                                                <span>${esc(c.email)}</span>
+                                            </div>
+                                            <div class="p-3.5 rounded-2xl bg-cream border border-lightbrown/25">
+                                                <span class="text-xs font-bold text-golddark block">WhatsApp</span>
+                                                <span>${esc(c.whatsapp)}</span>
+                                            </div>
+                                            <div class="p-3.5 rounded-2xl bg-cream border border-lightbrown/25">
+                                                <span class="text-xs font-bold text-golddark block">Instagram</span>
+                                                <span>${esc(c.instagram)}</span>
+                                            </div>
+                                            <div class="p-3.5 rounded-2xl bg-cream border border-lightbrown/25">
+                                                <span class="text-xs font-bold text-golddark block">Layanan</span>
+                                                <span>${esc(c.address)}</span>
+                                            </div>
+                                        </div>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }
+
+            function musikaBatchUploadTeachers(event) {
+                if (!isEditMode) { toast('Aktifkan Mode Admin terlebih dahulu.', 'warn'); return; }
+                const files = Array.from(event.target.files || []);
+                event.target.value = '';
+                if (!files.length) return;
+
+                const orderedIds = ['violin', 'cello', 'piano', 'saxophone', 'vocal', 'guitar'];
+                const count = Math.min(files.length, orderedIds.length);
+                let completed = 0;
+
+                for (let i = 0; i < count; i++) {
+                    const targetId = orderedIds[i];
+                    compressDeviceImage(files[i], function (compressedDataUrl) {
+                        const inst = getInst(targetId);
+                        inst.teacherPhoto = compressedDataUrl;
+                        completed++;
+                        if (completed === count) {
+                            saveState();
+                            renderView();
+                            toast(`${count} foto guru terpasang! Klik Download index.html Permanen lalu upload ke tiiny.host.`, 'ok');
+                        }
+                    });
+                }
+            }
+
+            function musikaUploadTeacherPhoto(event, instId) {
+                if (!isEditMode) { toast('Aktifkan Mode Admin terlebih dahulu.', 'warn'); return; }
+                const file = event.target.files && event.target.files[0];
+                event.target.value = '';
+                compressDeviceImage(file, function (compressedDataUrl) {
+                    const inst = getInst(instId);
+                    inst.teacherPhoto = compressedDataUrl;
+                    saveState();
+                    renderView();
+                    toast(`Foto ${inst.teacherName} terpasang. Jangan lupa Download index.html Permanen!`, 'ok');
+                });
+            }
+
+            function musikaClearTeacherPhoto(instId) {
+                if (!isEditMode) { toast('Aktifkan Mode Admin terlebih dahulu.', 'warn'); return; }
+                const inst = getInst(instId);
+                inst.teacherPhoto = '';
+                saveState();
+                renderView();
+                toast(`Slot foto ${inst.teacherName} dikosongkan.`, 'ok');
+            }
+
+            function musikaUploadCover(event, instId) {
+                if (!isEditMode) { toast('Aktifkan Mode Admin terlebih dahulu.', 'warn'); return; }
+                const file = event.target.files && event.target.files[0];
+                event.target.value = '';
+                compressDeviceImage(file, function (compressedDataUrl) {
+                    const inst = getInst(instId);
+                    inst.coverImage = compressedDataUrl;
+                    saveState();
+                    renderView();
+                    toast(`Sampul kelas ${inst.name} diperbarui.`, 'ok');
+                });
+            }
+
+            function musikaResetCover(instId) {
+                if (!isEditMode) { toast('Aktifkan Mode Admin terlebih dahulu.', 'warn'); return; }
+                const inst = getInst(instId);
+                inst.coverImage = getInstrumentCoverUrl(inst.id);
+                saveState();
+                renderView();
+                toast(`Sampul ${inst.name} dikembalikan ke foto bawaan.`, 'ok');
+            }
+
+            function musikaEditInst(instId, field, value) {
+                if (!isEditMode) return;
+                const inst = getInst(instId);
+                inst[field] = value;
+                saveState();
+                renderFooterContact();
+                toast('Perubahan disimpan.', 'ok');
+            }
+
+            function musikaEditLesson(instId, idx, field, value) {
+                if (!isEditMode) return;
+                const inst = getInst(instId);
+                if (!inst.lessons[idx]) return;
+                inst.lessons[idx][field] = value;
+                saveState();
+                toast(`Pertemuan ${idx + 1} diperbarui.`, 'ok');
+            }
+
+            function musikaSaveYtUrl(instId, idx) {
+                if (!isEditMode) { toast('Aktifkan Mode Admin terlebih dahulu.', 'warn'); return; }
+                const input = document.getElementById(`musikaYtInput_${instId}_${idx}`);
+                if (!input) return;
+                const val = input.value.trim();
+                const inst = getInst(instId);
+                if (!inst.lessons[idx]) return;
+
+                if (val && !parseYouTubeUrl(val)) {
+                    toast('Format link YouTube belum valid.', 'warn');
+                    return;
+                }
+                inst.lessons[idx].videoUrl = val;
+                saveState();
+                renderView();
+                toast(val ? 'Link video YouTube disimpan.' : 'Link video dikosongkan.', 'ok');
+            }
+
+            function musikaTogglePlayer(instId, num) {
+                const key = `${instId}_${num}`;
+                openPlayers[key] = !openPlayers[key];
+                renderView();
+            }
+
+            function musikaToggleDone(instId, num) {
+                if (!progress[instId]) progress[instId] = {};
+                progress[instId][num] = !progress[instId][num];
+                saveProgress();
+                renderView();
+                toast(`Progress ${instId.toUpperCase()}: ${countDone(instId)}/5 pertemuan selesai.`, 'ok');
+            }
+
+            function musikaAnswerLessonQuiz(instId, num, qIdx, optionIdx) {
+                const key = `${instId}_${num}_${qIdx}`;
+                lessonQuizAnswers[key] = optionIdx;
+                renderView();
+            }
+
+            function musikaAnswerStandaloneQuiz(qIdx, optionIdx) {
+                standaloneQuizAnswers[qIdx] = optionIdx;
+                renderView();
+            }
+
+            function musikaSubmitFeedback(event, instId) {
+                event.preventDefault();
+                const inst = getInst(instId);
+                event.target.reset();
+                toast(`Terima kasih! Feedback untuk kelas ${inst.name} telah tercatat.`, 'ok');
+            }
+
+            function musikaEditContact(field, value) {
+                if (!isEditMode) return;
+                state.contact[field] = value;
+                saveState();
+                renderFooterContact();
+                toast('Informasi kontak disimpan.', 'ok');
+            }
+
+            function musikaSubmitContact(event) {
+                event.preventDefault();
+                const nameInput = document.getElementById('musikaVisitorName');
+                const msgInput = document.getElementById('musikaVisitorMessage');
+                const ackBox = document.getElementById('musikaContactAck');
+                const sender = nameInput ? nameInput.value.trim() : 'Pengunjung';
+
+                if (ackBox) {
+                    ackBox.textContent = `Terima kasih, ${sender}! Pesan Anda telah diterima oleh tim MUSIKA ACADEMY.`;
+                    ackBox.classList.remove('hidden');
+                }
+                if (nameInput) nameInput.value = '';
+                if (msgInput) msgInput.value = '';
+                toast('Pesan berhasil dikirim.', 'ok');
+            }
+
+            function musikaOpenCertModal(instId) {
+                const inst = getInst(instId || currentInstrumentId);
+                const cInst = document.getElementById('musikaCertInstrumentDisplay');
+                const cTeach = document.getElementById('musikaCertTeacherDisplay');
+                const cDate = document.getElementById('musikaCertDateDisplay');
+                const modal = document.getElementById('musikaCertModal');
+
+                if (cInst) cInst.textContent = `${inst.name} – Level Beginner`;
+                if (cTeach) cTeach.textContent = inst.teacherName;
+                if (cDate) {
+                    try {
+                        cDate.textContent = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+                    } catch (e) {
+                        cDate.textContent = '2026';
+                    }
+                }
+                musikaUpdateCertPreview();
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            }
+
+            function musikaCloseCertModal() {
+                const modal = document.getElementById('musikaCertModal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            }
+
+            function musikaUpdateCertPreview() {
+                const inp = document.getElementById('musikaCertStudentInput');
+                const out = document.getElementById('musikaCertNameDisplay');
+                if (!out) return;
+                const val = inp ? inp.value.trim() : '';
+                out.textContent = val || 'Nama Siswa Hebat';
+            }
+
+            function musikaOpenBackupModal() {
+                const modal = document.getElementById('musikaBackupModal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            }
+
+            function musikaCloseBackupModal() {
+                const modal = document.getElementById('musikaBackupModal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            }
+
+            function musikaExportJSON() {
+                try {
+                    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'musika-academy-data.json';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    toast('File musika-academy-data.json berhasil diunduh.', 'ok');
+                } catch (e) {
+                    toast('Gagal mengunduh file JSON.', 'warn');
+                }
+            }
+
+            function musikaImportJSON(event) {
+                if (!isEditMode) { toast('Aktifkan Mode Admin terlebih dahulu.', 'warn'); event.target.value = ''; return; }
+                const file = event.target.files && event.target.files[0];
+                event.target.value = '';
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        if (!parsed || !Array.isArray(parsed.instruments) || parsed.instruments.length !== 6) {
+                            toast('Format file JSON tidak sesuai dengan struktur MUSIKA ACADEMY.', 'warn');
+                            return;
+                        }
+                        state = normalizeStateObj(parsed);
+                        saveState();
+                        renderApp();
+                        musikaCloseBackupModal();
+                        toast('Data berhasil dimuat dari file JSON.', 'ok');
+                    } catch (e) {
+                        toast('File JSON tidak valid atau rusak.', 'warn');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            function musikaResetAllData() {
+                if (!isEditMode) { toast('Aktifkan Mode Admin terlebih dahulu.', 'warn'); return; }
+                state = buildDefaultData();
+                progress = {};
+                openPlayers = {};
+                lessonQuizAnswers = {};
+                standaloneQuizAnswers = {};
+                try {
+                    window.localStorage.removeItem(STORAGE_KEY);
+                    window.localStorage.removeItem(PROGRESS_KEY);
+                } catch (e) {
+                    // Ignore
+                }
+                renderApp();
+                musikaCloseBackupModal();
+                toast('Seluruh data telah dikembalikan ke pengaturan awal.', 'ok');
+            }
+
+            window.musikaNav = musikaNav;
+            window.musikaToggleMobileMenu = musikaToggleMobileMenu;
+            window.musikaCloseMobileMenu = musikaCloseMobileMenu;
+            window.musikaToggleEdit = musikaToggleEdit;
+            window.musikaOpenPinModal = musikaOpenPinModal;
+            window.musikaClosePinModal = musikaClosePinModal;
+            window.musikaVerifyPin = musikaVerifyPin;
+            window.musikaChangeAdminPin = musikaChangeAdminPin;
+            window.musikaDownloadPermanentHTML = musikaDownloadPermanentHTML;
+            window.musikaHandleImgFallback = musikaHandleImgFallback;
+            window.musikaBatchUploadTeachers = musikaBatchUploadTeachers;
+            window.musikaUploadTeacherPhoto = musikaUploadTeacherPhoto;
+            window.musikaClearTeacherPhoto = musikaClearTeacherPhoto;
+            window.musikaUploadCover = musikaUploadCover;
+            window.musikaResetCover = musikaResetCover;
+            window.musikaEditInst = musikaEditInst;
+            window.musikaEditLesson = musikaEditLesson;
+            window.musikaSaveYtUrl = musikaSaveYtUrl;
+            window.musikaTogglePlayer = musikaTogglePlayer;
+            window.musikaToggleDone = musikaToggleDone;
+            window.musikaAnswerLessonQuiz = musikaAnswerLessonQuiz;
+            window.musikaAnswerStandaloneQuiz = musikaAnswerStandaloneQuiz;
+            window.musikaSubmitFeedback = musikaSubmitFeedback;
+            window.musikaEditContact = musikaEditContact;
+            window.musikaSubmitContact = musikaSubmitContact;
+            window.musikaOpenCertModal = musikaOpenCertModal;
+            window.musikaCloseCertModal = musikaCloseCertModal;
+            window.musikaUpdateCertPreview = musikaUpdateCertPreview;
+            window.musikaOpenBackupModal = musikaOpenBackupModal;
+            window.musikaCloseBackupModal = musikaCloseBackupModal;
+            window.musikaExportJSON = musikaExportJSON;
+            window.musikaImportJSON = musikaImportJSON;
+            window.musikaResetAllData = musikaResetAllData;
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const yr = document.getElementById('musikaCopyrightYear');
+                if (yr) {
+                    const nowYr = new Date().getFullYear();
+                    yr.textContent = String(nowYr >= 2026 ? nowYr : 2026);
+                }
+                renderApp();
+            });
+        })();
+    </script>
+</body>
+</html>
