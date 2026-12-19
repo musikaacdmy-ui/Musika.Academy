@@ -1022,7 +1022,7 @@
     <!-- =====================================================================
          MODAL: SIMPAN PERMANEN & BACKUP JSON
     ====================================================================== -->
-    <div id="musikaBackupModal" class="fixed inset-0 z-50 items-center justify-center p-4 bg-darkbrown/60 backdrop-blur-xs hidden" role="dialog" aria-modal="true" aria-labelledby="musikaBackupTitle">
+    <div id="musikaBackupModal" style="display:none" class="fixed inset-0 z-50 items-center justify-center p-4 bg-darkbrown/60 backdrop-blur-xs hidden" role="dialog" aria-modal="true" aria-labelledby="musikaBackupTitle">
         <div class="bg-cream border border-lightbrown/40 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl">
             <div class="px-6 py-4 bg-beige border-b border-lightbrown/25 flex items-center justify-between">
                 <h2 id="musikaBackupTitle" class="font-serif text-lg font-bold text-darkbrown">Simpan Permanen ke tiiny.host &amp; Backup</h2>
@@ -3422,6 +3422,7 @@
             function musikaOpenBackupModal() {
                 const modal = document.getElementById('musikaBackupModal');
                 if (modal) {
+                    modal.style.display = 'flex';
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
                 }
@@ -3430,6 +3431,7 @@
             function musikaCloseBackupModal() {
                 const modal = document.getElementById('musikaBackupModal');
                 if (modal) {
+                    modal.style.display = 'none';
                     modal.classList.add('hidden');
                     modal.classList.remove('flex');
                 }
